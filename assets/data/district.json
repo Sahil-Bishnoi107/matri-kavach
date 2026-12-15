@@ -1,0 +1,47 @@
+{
+  "district": "Devgarh",
+  "phc": {"id": "phc_rampur", "name": "PHC Rampur", "lat": 23.150, "lng": 85.296, "nurse": "Kavitha", "phone": "90000 00001"},
+  "mother": {"name": "Lakshmi Devi", "age": 24, "bloodGroup": "B+", "familyPhone": "90000 00010", "delivered": "22:41"},
+  "facilities": [
+    {
+      "id": "chc_sonpur", "name": "CHC Sonpur", "shortName": "CHC", "kind": "hospital", "km": 9, "lat": 23.195, "lng": 85.365,
+      "inCharge": "Duty nurse", "phone": "90000 00002",
+      "checkin": {
+        "notYes": ["anaesthetist", "lab", "hdu", "newborn", "usg", "paed", "sncu"],
+        "nursesOnDuty": 2,
+        "bloodUnits": {"O+": 2}
+      }
+    },
+    {
+      "id": "dh_devgarh", "name": "DH Devgarh", "shortName": "DH", "kind": "hospital", "km": 21, "lat": 23.087, "lng": 85.492,
+      "inCharge": "Sister Anjali", "phone": "90000 00003",
+      "checkin": {
+        "notYes": ["hdu"],
+        "nursesOnDuty": 4,
+        "bloodUnits": {"A+": 4, "B+": 6, "O+": 5, "AB+": 1, "O-": 1}
+      }
+    },
+    {
+      "id": "sdh_kheri", "name": "SDH Kheri", "shortName": "SDH", "kind": "hospital", "km": 25, "lat": 23.357, "lng": 85.198,
+      "inCharge": "Sister Rekha", "phone": "90000 00004",
+      "checkin": {
+        "notYes": [],
+        "nursesOnDuty": 3,
+        "bloodUnits": {"A+": 2, "B+": 3, "O+": 4, "B-": 1, "A-": 1}
+      }
+    },
+    {
+      "id": "gmc_rajnagar", "name": "GMC Rajnagar", "shortName": "GMC", "kind": "fallback", "km": 52, "lat": 23.294, "lng": 85.786,
+      "inCharge": "Duty registrar", "phone": "90000 00005",
+      "checkin": {
+        "notYes": [],
+        "nursesOnDuty": 8,
+        "bloodUnits": {"A+": 10, "A-": 10, "B+": 10, "B-": 10, "O+": 10, "O-": 10, "AB+": 10, "AB-": 10}
+      }
+    }
+  ],
+  "ambulances": [
+    {"id": "amb_1", "name": "108 Ambulance 1", "driverPhone": "90000 00006", "emtPhone": "90000 00007"},
+    {"id": "amb_2", "name": "108 Ambulance 2", "driverPhone": "90000 00008", "emtPhone": "90000 00009"}
+  ]
+}
