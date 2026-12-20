@@ -11,6 +11,7 @@ import 'package:matri_kavach/Insights/Domain/ResourceGaps.dart';
 import 'package:matri_kavach/Insights/Presentation/Bloc/InsightsBloc.dart';
 import 'package:matri_kavach/Insights/Presentation/Bloc/InsightsEvents.dart';
 import 'package:matri_kavach/Insights/Presentation/Bloc/InsightsStates.dart';
+import 'package:matri_kavach/Insights/Presentation/Pages/EvidencePage.dart';
 import 'package:matri_kavach/Insights/Presentation/Pages/GapDetailPage.dart';
 import 'package:matri_kavach/Insights/Presentation/Widgets/RoiSection.dart';
 import 'package:matri_kavach/Language/Presentation/Widgets/LangSwitch.dart';
@@ -42,7 +43,7 @@ class _InsightsPageState extends State<InsightsPage> {
       body: SafeArea(
         child: Column(
           children: [
-            _header(context),
+            _header(context, _openEvidence),
             _sourceSwitch(context, source, _onSample, _onLive),
             _tabs(context, tab, _onTab),
             Expanded(
@@ -97,6 +98,10 @@ class _InsightsPageState extends State<InsightsPage> {
     setState(() {tab = t;});
   }
 
+  void _openEvidence(){
+    Navigator.push(context, MaterialPageRoute(builder: (_) => const EvidencePage()));
+  }
+
   void _openFacility(GapFacility f){
     Navigator.push(context, MaterialPageRoute(builder: (_) => GapDetailPage(facility: f)));
   }
@@ -117,7 +122,7 @@ class _InsightsPageState extends State<InsightsPage> {
   }
 }
 
-Widget _header(BuildContext context){
+Widget _header(BuildContext context,VoidCallback onEvidence){
   return Container(
     color: Colors.white,
     padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
@@ -133,7 +138,18 @@ Widget _header(BuildContext context){
         ),
         const SizedBox(height: 10,),
         Text(tr("District report"),style: AppText.heading(context),),
-        Text(tr("Devgarh district · read only"),style: AppText.small(context),),
+        Row(
+          children: [
+            Expanded(child: Text(tr("Devgarh district · read only"),style: AppText.small(context),)),
+            InkWell(
+              onTap: onEvidence,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Text(tr("View evidence"),style: AppText.small(context, color: const Color(0xFF2E3790),weight: FontWeight.w700),),
+              ),
+            ),
+          ],
+        ),
       ],
     ),
   );
