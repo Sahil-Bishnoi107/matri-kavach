@@ -10,13 +10,13 @@ import 'package:matri_kavach/Auth/Presentation/Bloc/AuthBloc.dart';
 import 'package:matri_kavach/Auth/Presentation/Bloc/AuthEvents.dart';
 import 'package:matri_kavach/Auth/Presentation/Bloc/AuthStates.dart';
 import 'package:matri_kavach/Auth/Presentation/Widgets/LoginCard.dart';
+import 'package:matri_kavach/Auth/Presentation/Widgets/TestAccountSlider.dart';
 import 'package:matri_kavach/Driver/Presentation/Pages/DriverPage.dart';
 import 'package:matri_kavach/Helpers/Fonts.dart';
 import 'package:matri_kavach/Helpers/Lang.dart';
 import 'package:matri_kavach/Helpers/Responsive.dart';
 import 'package:matri_kavach/LabourRoom/Presentation/Pages/LabourHomePage.dart';
 import 'package:matri_kavach/Language/Presentation/Widgets/LangSwitch.dart';
-import 'package:matri_kavach/Networking/Url.dart';
 import 'package:matri_kavach/Nurse/Presentation/Pages/NurseHomePage.dart';
 
 class LoginPage extends StatefulWidget {
@@ -31,6 +31,7 @@ class _LoginPageState extends State<LoginPage> {
   TextEditingController passwordController = TextEditingController();
   FocusNode passwordFocus = FocusNode();
   bool showPassword = false;
+  int? testRole;
   String? error;
 
   @override
@@ -75,8 +76,8 @@ class _LoginPageState extends State<LoginPage> {
                                 LoginCard(phoneController: phoneController,passwordController: passwordController,passwordFocus: passwordFocus,showPassword: showPassword,error: shown,loading: loading,onSignIn: _onSignIn,onTogglePassword: _onTogglePassword,),
                                 SizedBox(height: height*0.025,),
                                 _helpLine(context),
-                                SizedBox(height: height*0.02,),
-                                _buildLine(context),
+                                SizedBox(height: height*0.03,),
+                                TestAccountSlider(selected: testRole,enabled: !loading,onSelect: _onPickTestRole,),
                                 SizedBox(height: height*0.03,),
                               ],
                             ),
@@ -102,6 +103,13 @@ class _LoginPageState extends State<LoginPage> {
     setState(() {error = null;});
     FocusScope.of(context).unfocus();
     BlocProvider.of<AuthBloc>(context).add(LoginEvent(phone: phone,password: password));
+  }
+
+  // fills that role's test account; the person still taps Sign in
+  void _onPickTestRole(int i){
+    phoneController.text = testAccounts[i].$2;
+    passwordController.text = "12345678";
+    setState(() {testRole = i; error = null;});
   }
 
   void _onTogglePassword(){
@@ -169,11 +177,6 @@ Widget _title(double width,BuildContext context){
       SizedBox(width: width*0.55,child: Text(tr("Use the phone number and password your district office gave you."),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF4A5090),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 14),height: 1.35),)),
     ],
   );
-}
-
-// which app build and which server this is, so a screen recording can be matched to the code
-Widget _buildLine(BuildContext context){
-  return Center(child: Text("v$appVersion · $buildRef · ${Uri.parse(apiUrl).host}",style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF9096AD),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 11)),));
 }
 
 Widget _helpLine(BuildContext context){
