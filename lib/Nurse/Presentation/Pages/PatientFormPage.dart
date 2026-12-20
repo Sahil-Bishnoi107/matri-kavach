@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:matri_kavach/Common/Widgets/BigButton.dart';
+import 'package:matri_kavach/Common/Widgets/PageBand.dart';
 import 'package:matri_kavach/Common/Widgets/PageFrame.dart';
 import 'package:matri_kavach/District/Domain/Patient.dart';
 import 'package:matri_kavach/District/Presentation/Bloc/DistrictBloc.dart';
 import 'package:matri_kavach/District/Presentation/Bloc/DistrictStates.dart';
 import 'package:matri_kavach/Helpers/Fonts.dart';
+import 'package:matri_kavach/Helpers/Lang.dart';
 import 'package:matri_kavach/Helpers/Responsive.dart';
 import 'package:matri_kavach/Nurse/Presentation/Pages/ProposalPage.dart';
 import 'package:matri_kavach/Referral/Domain/Checklists.dart';
@@ -59,19 +61,21 @@ class _PatientFormPageState extends State<PatientFormPage> {
     double height = MediaQuery.of(context).size.height;
     double width = MediaQuery.of(context).size.width;
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: const Color(0xFFF6F7FB),
       body: BlocListener<ReferralBloc, ReferralStates>(
         listener: _onReferralState,
         child: PageFrame(
           title: "Mother's details",
           subtitle: "Only blood group changes the route",
-          bottom: BigButton(label: submitted ? "Finding ready hospital..." : "Find ready hospital",color: const Color(0xFF15803D),icon: Icons.local_hospital_rounded,onTap: submitted ? null : _onSubmit,),
+          color: const Color(0xFFF6F7FB),
+          background: PageBand(bandHeight: height*0.178,shapesHeight: height*0.142,),
+          bottom: BigButton(label: submitted ? "Finding ready hospital..." : "Find ready hospital",color: const Color(0xFFC73E3E),svg: submitted ? null : "assets/svg/ic_arrow_white.svg",onTap: submitted ? null : _onSubmit,),
           child: SingleChildScrollView(
                   padding: EdgeInsets.symmetric(horizontal: width*0.04),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SizedBox(height: height*0.022,),
+                      SizedBox(height: height*0.045,),
                       _emergencyBanner(context, widget.emergency),
                       if(widget.emergency.safetyNote != null) SizedBox(height: height*0.012,),
                       if(widget.emergency.safetyNote != null) _safetyNote(context, widget.emergency.safetyNote!),
@@ -139,18 +143,19 @@ class _PatientFormPageState extends State<PatientFormPage> {
 
 Widget _emergencyBanner(BuildContext context,Emergency e){
   return Container(
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.circular(10),border: Border.all(color: const Color(0xFFE6E8EC))),
+    padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 10),
+    decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.zero,border: Border.all(color: const Color(0xFFE6E8F0))),
     child: Row(
       children: [
-        SvgPicture.asset(e.svg,height: 42,),
+        SvgPicture.asset(e.svg,height: 40,),
         const SizedBox(width: 12,),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(e.label,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
-              Text("Needs: ${e.requires.map((i) => Checklists.item(i).short).join(", ")}",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF777777),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 11),height: 1.35),),
+              Text(tr("Emergency"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),),
+              Text(tr(e.label),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
+              Text(trf("Needs: {0}", [e.requires.map((i) => tr(Checklists.item(i).short)).join(", ")]),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 11),height: 1.35),),
             ],
           ),
         ),
@@ -162,13 +167,13 @@ Widget _emergencyBanner(BuildContext context,Emergency e){
 Widget _safetyNote(BuildContext context,String note){
   return Container(
     padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(color: const Color(0xFFFEE2E2),borderRadius: BorderRadius.circular(8)),
+    decoration: BoxDecoration(color: const Color(0xFFFFE9E9),borderRadius: BorderRadius.zero),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(Icons.warning_amber_rounded,color: const Color(0xFF15803D),size: Responsive.icon(context, 18),),
+        Icon(Icons.warning_amber_rounded,color: const Color(0xFF2E3790),size: Responsive.icon(context, 18),),
         const SizedBox(width: 8,),
-        Expanded(child: Text(note,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFFB91C1C),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),)),
+        Expanded(child: Text(tr(note),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFFC73E3E),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),)),
       ],
     ),
   );
@@ -177,7 +182,7 @@ Widget _safetyNote(BuildContext context,String note){
 Widget _label(BuildContext context,String text){
   return Padding(
     padding: const EdgeInsets.only(bottom: 6),
-    child: Text(text,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF777777),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),),
+    child: Text(tr(text),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
   );
 }
 
@@ -185,14 +190,14 @@ Widget _field(BuildContext context,TextEditingController controller,TextInputTyp
   return TextField(
     controller: controller,
     keyboardType: type,
-    style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 14)),
+    style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 15)),
     decoration: InputDecoration(
       isDense: true,
       filled: true,
       fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14,vertical: 14),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8),borderSide: const BorderSide(color: Color(0xFFF0F1F4))),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8),borderSide: const BorderSide(color: Color(0xFF15803D),width: 1.5)),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14,vertical: 15),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.zero,borderSide: const BorderSide(color: Color(0xFFD9DCEA))),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.zero,borderSide: const BorderSide(color: Color(0xFF2E3790),width: 1.5)),
     ),
   );
 }
@@ -200,15 +205,18 @@ Widget _field(BuildContext context,TextEditingController controller,TextInputTyp
 Widget _chip(BuildContext context,String label,bool selected,VoidCallback onTap){
   return InkWell(
     onTap: onTap,
-    borderRadius: BorderRadius.circular(10),
+    borderRadius: BorderRadius.zero,
     child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 9),
+      height: 42,
+      constraints: const BoxConstraints(minWidth: 52),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: selected ? const Color(0xFF15803D) : Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: selected ? const Color(0xFF15803D) : const Color(0xFFF0F1F4)),
+        color: selected ? const Color(0xFF2E3790) : Colors.white,
+        borderRadius: BorderRadius.zero,
+        border: Border.all(color: selected ? const Color(0xFF2E3790) : const Color(0xFFD9DCEA)),
       ),
-      child: Text(label,style: TextStyle(fontFamily: Fonts.urbanist,color: selected ? Colors.white : const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
+      child: Text(tr(label),style: TextStyle(fontFamily: Fonts.urbanist,color: selected ? Colors.white : const Color(0xFF4A5090),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 14)),),
     ),
   );
 }

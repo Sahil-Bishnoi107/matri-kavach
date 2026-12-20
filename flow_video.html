@@ -1,0 +1,594 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Matri-Kavach flow</title>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#0F2A1C;font-family:Urbanist,sans-serif;color:#fff;overflow:hidden}
+#stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:70px}
+#phone{width:390px;height:844px;border-radius:44px;border:10px solid #111;box-shadow:0 30px 80px #0008;position:relative;overflow:hidden;background:#F5F7FA;transform:scale(var(--s,1));flex:none}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .7s;margin:0}
+.slide.on{opacity:1}
+#tap{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#D977063a;border:3px solid #D97706;opacity:0;pointer-events:none;z-index:9}
+#tap.go{animation:tap 1.1s ease-out}
+@keyframes tap{0%{opacity:0;transform:scale(1.6)}30%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.8)}}
+#side{width:380px;display:flex;flex-direction:column;gap:18px}
+#kick{font-size:14px;font-weight:700;letter-spacing:1.4px;color:#FBBF24}
+#cap{font-size:30px;line-height:1.25;font-weight:700;min-height:150px;transition:opacity .5s}
+#pgdots{display:flex;gap:8px}#pgdots i{width:34px;height:5px;border-radius:3px;background:#ffffff33}#pgdots i.on{background:#FBBF24}
+#start{position:absolute;inset:0;background:#0F2A1Cf2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:20}
+#start b{font-size:46px}#start button{font:700 20px Urbanist;padding:14px 30px;border:0;border-radius:10px;background:#15803D;color:#fff;cursor:pointer}
+</style></head><body>
+<div id="start"><b>Matri-Kavach</b><div style="color:#CDEBD6">Press Play, then record this window (Win + Alt + R). Plays once, about 50 seconds.</div><button id="go">Play</button></div>
+<div id="stage"><div id="phone"><div class="slide" data-tap="195,470" data-cap="Every mother to a hospital ready for her. Pick your workspace."><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F5F7FA; font-family: Urbanist, sans-serif; color: #1D2939">
+
+  <svg aria-hidden="true" width="390" height="330" viewBox="0 0 390 330" style="position: absolute; top: 0; left: 0">
+    <rect width="390" height="330" fill="#E8F5EC"></rect>
+    <g fill="none" stroke="#15803D" stroke-opacity="0.13" stroke-width="1.2">
+      <path d="M-20 70 C60 40 120 100 200 70 S340 30 420 80"></path>
+      <path d="M-20 106 C70 76 130 136 210 106 S330 66 420 116"></path>
+      <path d="M-20 142 C80 112 140 172 220 142 S330 102 420 152"></path>
+      <path d="M-20 178 C90 148 150 208 230 178 S330 138 420 188"></path>
+      <path d="M-20 214 C100 184 160 244 240 214 S330 174 420 224"></path>
+      <ellipse cx="318" cy="88" rx="52" ry="30"></ellipse><ellipse cx="318" cy="88" rx="34" ry="19"></ellipse><ellipse cx="318" cy="88" rx="16" ry="9"></ellipse>
+    </g>
+    <path d="M0 268 H108 L122 244 L138 292 L152 260 L162 272 H390" fill="none" stroke="#15803D" stroke-opacity="0.4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+    <path d="M62 236 C124 236 150 168 218 168 S300 116 326 98" fill="none" stroke="#15803D" stroke-opacity="0.6" stroke-width="2.2" stroke-dasharray="5 6" stroke-linecap="round"></path>
+    <circle cx="62" cy="236" r="6.5" fill="#FFFFFF" stroke="#D97706" stroke-width="2.4"></circle>
+    <circle cx="150" cy="212" r="3.4" fill="#15803D"></circle><circle cx="218" cy="168" r="3.4" fill="#15803D"></circle><circle cx="276" cy="134" r="3.4" fill="#15803D"></circle>
+    <path d="M326 72 c-9 0 -15 7 -15 15 c0 11 15 23 15 23 s15 -12 15 -23 c0 -8 -6 -15 -15 -15z" fill="#15803D"></path>
+    <path d="M326 81 v12 M320 87 h12" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path>
+  </svg>
+
+  <div style="position: absolute; top: 54px; left: 24px; right: 24px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <svg role="img" aria-label="Matri-Kavach" width="38" height="38" viewBox="0 0 64 64">
+        <path d="M32 4 L54 12 V30 C54 44 44.5 55 32 60 C19.5 55 10 44 10 30 V12 Z" fill="#15803D"></path>
+        <circle cx="28" cy="22" r="4.2" fill="#FFFFFF"></circle>
+        <path d="M21 44 C21 34 24 28.5 29.5 28.5 C33 28.5 35 31 35 34" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"></path>
+        <circle cx="37" cy="38" r="5.4" fill="#FEF3C7"></circle>
+        <path d="M37 35.4 V40.6 M34.4 38 H39.6" stroke="#D97706" stroke-width="1.8" stroke-linecap="round"></path>
+      </svg>
+      <div style="font-size: 15px; font-weight: 700; color: #15803D">Matri-Kavach</div>
+    </div>
+    <h1 style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 700; max-width: 250px">Every mother to a hospital ready for her</h1>
+    <div class="m" style="font-size: 14px; color: #475467">Devgarh district · night shift</div>
+  </div>
+
+  <div style="position: absolute; top: 300px; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="font-size: 13px; font-weight: 600; color: #667085; padding-left: 4px">Choose your workspace</div>
+    <div class="card" style="overflow: hidden">
+
+      <a style="display: flex; align-items: center; gap: 14px; padding: 15px 16px; border-bottom: 1px solid #F2F4F7">
+        <svg aria-hidden="true" width="52" height="52" viewBox="0 0 52 52">
+          <rect width="52" height="52" rx="10" fill="#E8F5EC"></rect>
+          <path d="M16 44 V25 L30 16 L44 25 V44Z" fill="#BFE3CB"></path>
+          <path d="M12 42 V23 L26 14 L40 23 V42Z" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round"></path>
+          <path d="M21 42 V32 H31 V42" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round"></path>
+          <path d="M26 19 v7 M22.5 22.5 h7" stroke="#D97706" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+          <div class="t" style="font-size: 16px">PHC Rampur</div>
+          <div class="m" style="font-size: 13px">Refer a mother · Sister Kavitha</div>
+        </div>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="#98A2B3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </a>
+
+      <a style="display: flex; align-items: center; gap: 14px; padding: 15px 16px; border-bottom: 1px solid #F2F4F7">
+        <svg aria-hidden="true" width="52" height="52" viewBox="0 0 52 52">
+          <rect width="52" height="52" rx="10" fill="#E8F5EC"></rect>
+          <rect x="14" y="30" width="32" height="7" rx="2.5" fill="#BFE3CB"></rect>
+          <path d="M9 18 V40 M43 40 V34" stroke="#15803D" stroke-width="1.8" stroke-linecap="round"></path>
+          <rect x="9" y="29" width="34" height="7" rx="2.5" fill="none" stroke="#15803D" stroke-width="1.8"></rect>
+          <rect x="12" y="23" width="11" height="6" rx="3" fill="none" stroke="#15803D" stroke-width="1.8"></rect>
+          <path d="M35 14 c-2.4 -3 -7 -1 -5.4 2.6 c1 2.2 5.4 4.8 5.4 4.8 s4.4 -2.6 5.4 -4.8 c1.6 -3.6 -3 -5.6 -5.4 -2.6z" fill="none" stroke="#D97706" stroke-width="1.8" stroke-linejoin="round"></path>
+        </svg>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+          <div class="t" style="font-size: 16px">Labour room</div>
+          <div class="m" style="font-size: 13px">Shift check-in and incoming mothers</div>
+        </div>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="#98A2B3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </a>
+
+      <a style="display: flex; align-items: center; gap: 14px; padding: 15px 16px">
+        <svg aria-hidden="true" width="52" height="52" viewBox="0 0 52 52">
+          <rect width="52" height="52" rx="10" fill="#E8F5EC"></rect>
+          <rect x="12" y="21" width="22" height="16" rx="3" fill="#BFE3CB"></rect>
+          <rect x="8" y="17" width="23" height="18" rx="3" fill="none" stroke="#15803D" stroke-width="1.8"></rect>
+          <path d="M31 22 H38 L45 29 V35 H31" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round"></path>
+          <path d="M19.5 21 v10 M14.5 26 h10" stroke="#D97706" stroke-width="2" stroke-linecap="round"></path>
+          <circle cx="16" cy="38" r="3.6" fill="#FFFFFF" stroke="#15803D" stroke-width="1.8"></circle><circle cx="38" cy="38" r="3.6" fill="#FFFFFF" stroke="#15803D" stroke-width="1.8"></circle>
+        </svg>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+          <div class="t" style="font-size: 16px">108 Ambulance</div>
+          <div class="m" style="font-size: 13px">Route to the confirmed hospital</div>
+        </div>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="#98A2B3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </a>
+    </div>
+
+    <div style="display: flex; gap: 10px; margin-top: 4px">
+      <div class="card" style="flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 4px">
+        <div class="m" style="font-size: 12px; font-weight: 600">Hospitals ready</div>
+        <div style="font-size: 22px; font-weight: 700; color: #15803D">2 <span style="font-size: 14px; color: #98A2B3; font-weight: 600">of 3</span></div>
+      </div>
+      <div class="card" style="flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 4px">
+        <div class="m" style="font-size: 12px; font-weight: 600">Active referrals</div>
+        <div style="display: flex; align-items: baseline; gap: 8px"><div style="font-size: 22px; font-weight: 700">1</div><div style="font-size: 12px; font-weight: 700; color: #B45309; background: #FEF3C7; padding: 2px 7px; border-radius: 6px">waiting</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="position: absolute; bottom: 28px; left: 0; right: 0; text-align: center; font-size: 12px; color: #667085; font-weight: 500">Readiness checklists signed by M Gufran, clinical lead</div>
+</div></div>
+<div class="slide" data-tap="195,300" data-cap="Sister Kavitha sees tonight's hospitals and any referral on the way."><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F5F7FA; font-family: Urbanist, sans-serif; color: #1D2939">
+
+  <svg aria-hidden="true" width="390" height="250" viewBox="0 0 390 250" style="position: absolute; top: 0; left: 0">
+    <rect width="390" height="250" fill="#E8F5EC"></rect>
+    <g fill="none" stroke="#15803D" stroke-opacity="0.13" stroke-width="1.2">
+      <path d="M-20 60 C60 30 120 90 200 60 S340 20 420 70"></path>
+      <path d="M-20 96 C70 66 130 126 210 96 S330 56 420 106"></path>
+      <path d="M-20 132 C80 102 140 162 220 132 S330 92 420 142"></path>
+      <path d="M-20 168 C90 138 150 198 230 168 S330 128 420 178"></path>
+      <ellipse cx="322" cy="84" rx="44" ry="25"></ellipse><ellipse cx="322" cy="84" rx="26" ry="14"></ellipse>
+    </g>
+    <path d="M0 212 H96 L108 190 L122 232 L134 204 L144 216 H390" fill="none" stroke="#15803D" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+    <path d="M70 196 C128 196 156 150 214 150 S296 112 322 98" fill="none" stroke="#15803D" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="5 6" stroke-linecap="round"></path>
+    <circle cx="70" cy="196" r="6" fill="#FFFFFF" stroke="#D97706" stroke-width="2.2"></circle>
+    <circle cx="214" cy="150" r="3.2" fill="#15803D"></circle>
+    <path d="M322 70 c-8 0 -14 6 -14 14 c0 10 14 21 14 21 s14 -11 14 -21 c0 -8 -6 -14 -14 -14z" fill="#15803D"></path>
+    <path d="M322 78 v11 M316.5 83.5 h11" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path>
+  </svg>
+
+  <div style="position: relative; padding: 48px 16px 0 16px; display: flex; flex-direction: column; gap: 14px">
+    <a aria-label="Back to workspaces" style="width: 40px; height: 40px; border-radius: 8px; background: #FFFFFF; border: 1px solid #CDEBD6; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="#1D2939" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </a>
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <div style="font-size: 13px; color: #475467; font-weight: 600">Good evening</div>
+      <h1 style="margin: 0; font-size: 27px; font-weight: 700">Sister Kavitha</h1>
+      <div style="font-size: 13px; color: #475467; font-weight: 500">PHC Rampur · night shift</div>
+    </div>
+  </div>
+
+  <div style="position: absolute; top: 236px; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 18px">
+
+    <a style="position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; background: #15803D; border-radius: 10px; padding: 18px 16px; color: #FFFFFF">
+      <svg aria-hidden="true" width="200" height="96" viewBox="0 0 200 96" style="position: absolute; right: 0; top: 0">
+        <g fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1.4"><circle cx="170" cy="30" r="26"></circle><circle cx="170" cy="30" r="50"></circle><circle cx="170" cy="30" r="74"></circle></g>
+        <path d="M70 70 H110 L118 54 L128 84 L137 64 L143 70 H200" fill="none" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+      <svg aria-hidden="true" width="52" height="52" viewBox="0 0 52 52" style="position: relative; flex: none">
+        <rect width="52" height="52" rx="10" fill="#FFFFFF" fill-opacity="0.16"></rect>
+        <circle cx="26" cy="26" r="13" fill="none" stroke="#FFFFFF" stroke-width="2"></circle>
+        <path d="M26 19 v14 M19 26 h14" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"></path>
+      </svg>
+      <div style="position: relative; flex: 1; display: flex; flex-direction: column; gap: 3px">
+        <div style="font-size: 19px; font-weight: 700">New emergency</div>
+        <div style="font-size: 13px; font-weight: 500; color: #CDEBD6">Find the nearest hospital ready for her</div>
+      </div>
+    </a>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between"><div class="t" style="font-size: 17px">On the way</div><div class="m" style="font-size: 13px; font-weight: 600">1 open</div></div>
+      <a class="card" style="display: flex; flex-direction: column; gap: 12px; padding: 14px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44" style="flex: none"><rect width="44" height="44" rx="10" fill="#E8F5EC"></rect><path d="M25 11 C25 11 16 21 16 27 C16 32 20 36 25 36 C30 36 34 32 34 27 C34 21 25 11 25 11Z" fill="#BFE3CB"></path><path d="M22 9 C22 9 13 19 13 25 C13 30 17 34 22 34 C27 34 31 30 31 25 C31 19 22 9 22 9Z" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round"></path><path d="M18 26 C18 28.4 19.6 30 22 30" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round"></path></svg>
+          <div style="flex: 1; min-width: 0"><div class="t" style="font-size: 15px">Lakshmi Devi · B+</div><div class="m" style="font-size: 13px">Heavy bleeding after birth · MK-1001</div></div>
+          <div style="font-size: 12px; font-weight: 700; color: #B45309; background: #FEF3C7; padding: 5px 8px; border-radius: 6px; white-space: nowrap">Waiting 1:24</div>
+        </div>
+        <svg role="img" aria-label="Ambulance a third of the way from PHC Rampur to DH Devgarh" width="326" height="48" viewBox="0 0 326 48">
+          <path d="M8 16 H318" stroke="#E4E7EC" stroke-width="4" stroke-linecap="round"></path>
+          <path d="M8 16 H112" stroke="#15803D" stroke-width="4" stroke-linecap="round"></path>
+          <circle cx="8" cy="16" r="6" fill="#15803D"></circle>
+          <circle cx="318" cy="16" r="6" fill="#FFFFFF" stroke="#15803D" stroke-width="2.4"></circle>
+          <g transform="translate(97 4)"><rect x="0" y="2" width="15" height="12" rx="2.4" fill="#FFFFFF" stroke="#15803D" stroke-width="1.5"></rect><path d="M15 5 H19 L22 8 V14 H15" fill="#FFFFFF" stroke="#15803D" stroke-width="1.5" stroke-linejoin="round"></path><path d="M7.5 5 v6 M4.5 8 h6" stroke="#D97706" stroke-width="1.6" stroke-linecap="round"></path></g>
+          <text x="2" y="42" font-family="Urbanist, sans-serif" font-size="12" font-weight="600" fill="#667085">PHC Rampur</text>
+          <text x="324" y="42" text-anchor="end" font-family="Urbanist, sans-serif" font-size="12" font-weight="700" fill="#1D2939">DH Devgarh · 54 min</text>
+        </svg>
+      </a>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between"><div class="t" style="font-size: 17px">Hospitals tonight</div><div class="m" style="font-size: 13px; font-weight: 600">2 ready</div></div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <div class="card" style="padding: 12px 10px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; justify-content: space-between; align-items: center"><div class="m" style="font-size: 12px; font-weight: 600">21 km</div><div style="width: 8px; height: 8px; border-radius: 4px; background: #15803D"></div></div>
+          <div class="t" style="font-size: 14px; line-height: 1.15">DH Devgarh</div>
+          <div style="height: 4px; border-radius: 2px; background: #E8F5EC"><div style="width: 88%; height: 4px; border-radius: 2px; background: #15803D"></div></div>
+          <div style="font-size: 12px; font-weight: 700; color: #15803D">Ready</div>
+        </div>
+        <div class="card" style="padding: 12px 10px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; justify-content: space-between; align-items: center"><div class="m" style="font-size: 12px; font-weight: 600">25 km</div><div style="width: 8px; height: 8px; border-radius: 4px; background: #15803D"></div></div>
+          <div class="t" style="font-size: 14px; line-height: 1.15">SDH Kheri</div>
+          <div style="height: 4px; border-radius: 2px; background: #E8F5EC"><div style="width: 100%; height: 4px; border-radius: 2px; background: #15803D"></div></div>
+          <div style="font-size: 12px; font-weight: 700; color: #15803D">Ready</div>
+        </div>
+        <div class="card" style="padding: 12px 10px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; justify-content: space-between; align-items: center"><div class="m" style="font-size: 12px; font-weight: 600">9 km</div><div style="width: 8px; height: 8px; border-radius: 4px; background: #D97706"></div></div>
+          <div class="t" style="font-size: 14px; line-height: 1.15">CHC Sonpur</div>
+          <div style="height: 4px; border-radius: 2px; background: #FEE4E2"><div style="width: 58%; height: 4px; border-radius: 2px; background: #D97706"></div></div>
+          <div style="font-size: 12px; font-weight: 700; color: #B45309">Not ready</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<div class="slide" data-tap="195,340" data-cap="One tap on what is happening. No diagnosis needed."><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F5F7FA; font-family: Urbanist, sans-serif; color: #1D2939">
+
+  <svg aria-hidden="true" width="390" height="844" viewBox="0 0 390 844" style="position: absolute; top: 0; left: 0">
+    <defs><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#15803D" fill-opacity="0.10"></circle></pattern></defs>
+    <rect width="390" height="844" fill="url(#pgdots)"></rect>
+    <path d="M0 0 H390 V176 C300 196 220 160 130 178 S30 196 0 184Z" fill="#E8F5EC"></path>
+    <g fill="none" stroke="#15803D" stroke-opacity="0.12" stroke-width="1.2">
+      <path d="M-20 56 C60 26 140 86 220 56 S340 16 420 66"></path><path d="M-20 98 C70 68 150 128 230 98 S340 58 420 108"></path><path d="M-20 140 C80 110 160 170 240 140 S340 100 420 150"></path>
+    </g>
+    <g transform="translate(284 44)" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M44 6 L78 18 V46 C78 68 62 84 44 92 C26 84 10 68 10 46 V18Z" fill="#FFFFFF" fill-opacity="0.55" stroke-opacity="0.55"></path>
+      <path d="M22 50 H34 L40 36 L48 64 L54 46 L58 50 H66" stroke="#D97706" stroke-opacity="0.8"></path>
+    </g>
+  </svg>
+
+  <div style="position: relative; padding: 48px 16px 0 16px; display: flex; flex-direction: column; gap: 12px">
+    <a aria-label="Back" style="width: 40px; height: 40px; border-radius: 8px; background: #FFFFFF; border: 1px solid #CDEBD6; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="#1D2939" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </a>
+    <div style="max-width: 230px">
+      <h1 style="margin: 0; font-size: 25px; line-height: 1.15; font-weight: 700">What is happening to her?</h1>
+      <div style="font-size: 13px; color: #475467; font-weight: 500; margin-top: 4px">Tap one. No diagnosis needed.</div>
+    </div>
+  </div>
+
+  <div style="position: absolute; top: 196px; left: 16px; right: 16px; display: flex; flex-direction: column; gap: 12px">
+    <div>
+      <div class="lab">MOTHER</div>
+      <div class="card">
+        <a class="row">
+          <svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48" style="flex: none"><rect width="48" height="48" rx="10" fill="#E8F5EC"></rect><path d="M27 12 C27 12 17 23 17 30 C17 36 21.5 40 27 40 C32.5 40 37 36 37 30 C37 23 27 12 27 12Z" fill="#BFE3CB"></path><path d="M24 9 C24 9 14 20 14 27 C14 33 18.5 37 24 37 C29.5 37 34 33 34 27 C34 20 24 9 24 9Z" fill="none" stroke="#15803D" stroke-width="2" stroke-linejoin="round"></path><path d="M19.6 28 C19.6 31 21.4 33 24 33" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round"></path></svg>
+          <div style="flex: 1; min-width: 0"><div class="t">Heavy bleeding after birth</div><div class="hi">प्रसव के बाद ज़्यादा खून</div><div class="need">Needs theatre, blood</div></div>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="#98A2B3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </a>
+        <a class="row">
+          <svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48" style="flex: none"><rect width="48" height="48" rx="10" fill="#E8F5EC"></rect><path d="M29 11 L18 26 H26 L23 41 L37 22 H29Z" fill="#BFE3CB"></path><path d="M26 8 L14 24 H22 L19 38 L33 19 H25Z" fill="none" stroke="#15803D" stroke-width="2" stroke-linejoin="round"></path></svg>
+          <div style="flex: 1; min-width: 0"><div class="t">Fits or very high BP</div><div class="hi">दौरे या बहुत ज़्यादा BP</div><div class="need">Needs HDU bed, magnesium</div></div>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="#98A2B3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </a>
+        <a class="row">
+          <svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48" style="flex: none"><rect width="48" height="48" rx="10" fill="#E8F5EC"></rect><ellipse cx="27" cy="26" rx="12" ry="13" fill="#BFE3CB"></ellipse><ellipse cx="24" cy="23" rx="12" ry="13" fill="none" stroke="#15803D" stroke-width="2"></ellipse><circle cx="24" cy="20" r="5" fill="none" stroke="#15803D" stroke-width="2"></circle><path d="M16 35 C19 30 29 30 32 35" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round"></path></svg>
+          <div style="flex: 1; min-width: 0"><div class="t">Labour not moving</div><div class="hi">प्रसव रुका हुआ</div><div class="need">Needs theatre, anaesthetist</div></div>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="#98A2B3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </a>
+        <a class="row">
+          <svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48" style="flex: none"><rect width="48" height="48" rx="10" fill="#E8F5EC"></rect><circle cx="22" cy="22" r="12" fill="#BFE3CB"></circle><circle cx="19" cy="19" r="12" fill="none" stroke="#15803D" stroke-width="2"></circle><path d="M12 18 C16 22 22 22 26 18" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round"></path><path d="M33 26 C33 26 29 31 29 34 C29 36.4 30.8 38 33 38 C35.2 38 37 36.4 37 34 C37 31 33 26 33 26Z" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round"></path></svg>
+          <div style="flex: 1; min-width: 0"><div class="t">Bleeding before birth</div><div class="hi">प्रसव से पहले खून</div><div class="need">Needs theatre, blood, ultrasound</div></div>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="#98A2B3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </a>
+        <a class="row">
+          <svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48" style="flex: none"><rect width="48" height="48" rx="10" fill="#E8F5EC"></rect><path d="M27 29 V12 C27 10 25.4 8.6 23.5 8.6 C21.6 8.6 20 10 20 12 V29 C17.8 30.4 16.4 32.6 16.4 35 C16.4 38.8 19.5 41 23.5 41 C27.5 41 30.6 38.8 30.6 35 C30.6 32.6 29.2 30.4 27 29Z" fill="#BFE3CB" transform="translate(3 2)"></path><path d="M27 29 V12 C27 10 25.4 8.6 23.5 8.6 C21.6 8.6 20 10 20 12 V29 C17.8 30.4 16.4 32.6 16.4 35 C16.4 38.8 19.5 41 23.5 41 C27.5 41 30.6 38.8 30.6 35 C30.6 32.6 29.2 30.4 27 29Z" fill="none" stroke="#15803D" stroke-width="2"></path><path d="M23.5 15 V33" stroke="#15803D" stroke-width="2" stroke-linecap="round"></path><circle cx="23.5" cy="35" r="2.6" fill="#15803D"></circle></svg>
+          <div style="flex: 1; min-width: 0"><div class="t">High fever, infection</div><div class="hi">तेज़ बुखार, संक्रमण</div><div class="need">Needs antibiotics, lab</div></div>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="#98A2B3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </a>
+      </div>
+    </div>
+
+    <div>
+      <div class="lab">NEWBORN</div>
+      <div class="card">
+        <a class="row">
+          <svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48" style="flex: none"><rect width="48" height="48" rx="10" fill="#E8F5EC"></rect><circle cx="27" cy="26" r="12" fill="#BFE3CB"></circle><circle cx="24" cy="23" r="12" fill="none" stroke="#15803D" stroke-width="2"></circle><path d="M21 11.4 C21 8.6 25.6 8.4 26.6 11" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round"></path><circle cx="20" cy="22" r="1.5" fill="#15803D"></circle><circle cx="28" cy="22" r="1.5" fill="#15803D"></circle><path d="M20.6 27 C22.4 28.6 25.6 28.6 27.4 27" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round"></path></svg>
+          <div style="flex: 1; min-width: 0"><div class="t">Sick newborn</div><div class="hi">बीमार नवजात</div><div class="need">Needs SNCU bed, paediatrician</div></div>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="#98A2B3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </a>
+      </div>
+    </div>
+
+    <a style="display: flex; align-items: center; gap: 12px; padding: 11px 12px; border: 1.5px dashed #D0D5DD; border-radius: 10px; background: #FFFFFFB3">
+      <svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" style="flex: none"><rect width="36" height="36" rx="9" fill="#F2F4F7"></rect><path d="M12 9 H15.5 L17.5 14.5 L14.8 16.5 C16 19 17.4 20.4 20 21.6 L22 19 L27.5 21 V24.5 C27.5 26.4 26 28 24 28 C16.5 28 8 19.5 8 12 C8 10.3 9.6 9 12 9Z" fill="#667085"></path></svg>
+      <div style="flex: 1"><div style="font-size: 14px; font-weight: 700">Something else</div><div class="hi">Call the doctor on duty first</div></div>
+      <div style="font-size: 13px; font-weight: 700; color: #B45309">Call</div>
+    </a>
+  </div>
+</div></div>
+<div class="slide" data-tap="195,790" data-cap="The app proposes the nearest hospital that is actually ready, with the reason."><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F5F7FA; font-family: Urbanist, sans-serif; color: #1D2939">
+
+  <svg aria-hidden="true" width="390" height="120" viewBox="0 0 390 120" style="position: absolute; top: 0; left: 0">
+    <rect width="390" height="120" fill="#E8F5EC"></rect>
+    <g fill="none" stroke="#15803D" stroke-opacity="0.10" stroke-width="1.2"><path d="M-20 40 C60 10 140 70 220 40 S340 0 420 50"></path><path d="M-20 80 C70 50 150 110 230 80 S340 40 420 90"></path></g>
+      </svg>
+
+  <div style="position: relative; padding: 46px 16px 0 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <a aria-label="Back" style="width: 40px; height: 40px; border-radius: 8px; background: #FFFFFF; border: 1px solid #CDEBD6; display: flex; align-items: center; justify-content: center">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="#1D2939" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </a>
+      <div style="flex: 1">
+        <h1 style="margin: 0; font-size: 22px; font-weight: 700">Proposed hospital</h1>
+        <div class="m" style="font-size: 13px; color: #475467">MK-1001 · Heavy bleeding · B+</div>
+      </div>
+    </div>
+
+    <div class="card" style="overflow: hidden">
+      <svg aria-hidden="true" width="358" height="128" viewBox="0 0 358 128" style="display: block">
+        <rect width="358" height="128" fill="#E8F5EC"></rect>
+        <path d="M-10 92 C60 80 100 108 170 96 S300 70 370 84 V128 H-10Z" fill="#CDEBD6"></path>
+        <path d="M0 22 C60 38 90 8 150 24 S260 40 358 18" fill="none" stroke="#93C5FD" stroke-width="9" stroke-linecap="round"></path>
+        <path d="M0 22 C60 38 90 8 150 24 S260 40 358 18" fill="none" stroke="#BFDBFE" stroke-width="4" stroke-linecap="round"></path>
+        <g stroke="#FFFFFF" stroke-width="7" fill="none" stroke-linecap="round"><path d="M-10 104 L110 92 L200 60 L370 40"></path><path d="M70 -10 L88 140"></path><path d="M220 -10 L248 140"></path></g>
+                <path d="M44 100 L110 92 L200 60 L290 46" fill="none" stroke="#15803D" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        <circle cx="44" cy="100" r="8" fill="#FFFFFF" stroke="#D97706" stroke-width="3.2"></circle>
+        <g transform="translate(272 12)">
+          <rect x="0" y="14" width="36" height="26" fill="#FFFFFF" stroke="#15803D" stroke-width="1.6"></rect>
+          <rect x="9" y="3" width="18" height="37" fill="#FFFFFF" stroke="#15803D" stroke-width="1.6"></rect>
+          <path d="M18 9 v9 M13.5 13.5 h9" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round"></path>
+          <rect x="14" y="28" width="8" height="12" fill="#15803D"></rect>
+        </g>
+        <rect x="132" y="62" width="66" height="26" rx="6" fill="#FFFFFF" stroke="#CDEBD6"></rect>
+        <text x="165" y="80" text-anchor="middle" font-family="Urbanist, sans-serif" font-size="13" font-weight="700" fill="#15803D">54 min</text>
+        <text x="44" y="122" text-anchor="middle" font-family="Urbanist, sans-serif" font-size="11" font-weight="600" fill="#475467">PHC Rampur</text>
+      </svg>
+      <div style="padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <div style="flex: 1"><div class="t" style="font-size: 20px">DH Devgarh</div><div class="m" style="font-size: 13px">Nearest hospital ready for heavy bleeding</div></div>
+          <div style="font-size: 12px; font-weight: 700; color: #15803D; background: #E8F5EC; padding: 5px 9px; border-radius: 6px">Ready</div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <div style="background: #FEF3C7; border-radius: 8px; padding: 8px; text-align: center"><div style="font-size: 18px; font-weight: 700; color: #92400E">54</div><div style="font-size: 12px; color: #B45309; font-weight: 600">min away</div></div>
+          <div style="background: #DBEAFE; border-radius: 8px; padding: 8px; text-align: center"><div style="font-size: 18px; font-weight: 700; color: #1E40AF">21</div><div style="font-size: 12px; color: #2563EB; font-weight: 600">km</div></div>
+          <div style="background: #FEE4E2; border-radius: 8px; padding: 8px; text-align: center"><div style="font-size: 18px; font-weight: 700; color: #B42318">6</div><div style="font-size: 12px; color: #DC2626; font-weight: 600">B+ units</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px"><div class="t" style="font-size: 15px">Checked in 19:20 by Sister Anjali</div><div class="m" style="font-size: 12px">signed list</div></div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+        <div class="why"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 22 22"><rect width="22" height="22" rx="6" fill="#DBEAFE"></rect><circle cx="11" cy="8" r="3.2" fill="#F2C9A8"></circle><path d="M5 19 C5 14.4 7.6 12.6 11 12.6 C14.4 12.6 17 14.4 17 19Z" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.2"></path></svg>Obstetrician<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#E8F5EC"></circle><path d="M4.8 8.2 l2.2 2.2 l4.2 -4.6" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+        <div class="why"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 22 22"><rect width="22" height="22" rx="6" fill="#CFFAFE"></rect><rect x="8.5" y="8" width="5" height="10" rx="2" fill="#FFFFFF" stroke="#0891B2" stroke-width="1.2"></rect><rect x="9.5" y="5" width="3" height="3" fill="#0891B2"></rect></svg>Anaesthetist<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#E8F5EC"></circle><path d="M4.8 8.2 l2.2 2.2 l4.2 -4.6" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+        <div class="why"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 22 22"><rect width="22" height="22" rx="6" fill="#FEF3C7"></rect><path d="M5 11 A6 6 0 0 1 17 11Z" fill="#FDE68A" stroke="#D97706" stroke-width="1.2"></path><path d="M11 11 v6 M7.5 18 h7" stroke="#D97706" stroke-width="1.3" stroke-linecap="round"></path></svg>Theatre free<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#E8F5EC"></circle><path d="M4.8 8.2 l2.2 2.2 l4.2 -4.6" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+        <div class="why"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 22 22"><rect width="22" height="22" rx="6" fill="#FEE4E2"></rect><path d="M11 4 C11 4 5.6 10 5.6 13.6 C5.6 16.6 8 18.8 11 18.8 C14 18.8 16.4 16.6 16.4 13.6 C16.4 10 11 4 11 4Z" fill="#DC2626"></path></svg>B+ blood<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#E8F5EC"></circle><path d="M4.8 8.2 l2.2 2.2 l4.2 -4.6" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+        <div class="why"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 22 22"><rect width="22" height="22" rx="6" fill="#FCE7F3"></rect><rect x="8" y="7" width="6" height="11" rx="1.5" fill="#FFFFFF" stroke="#DB2777" stroke-width="1.2"></rect><rect x="9" y="4.5" width="4" height="2.5" fill="#DB2777"></rect><rect x="8.6" y="12" width="4.8" height="5" fill="#F9A8D4"></rect></svg>Oxytocin<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#E8F5EC"></circle><path d="M4.8 8.2 l2.2 2.2 l4.2 -4.6" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+        <div class="why"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 22 22"><rect width="22" height="22" rx="6" fill="#EDE9FE"></rect><rect x="4" y="11" width="14" height="4" rx="1.5" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.2"></rect><rect x="5" y="7.5" width="5" height="3.5" rx="1.7" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.1"></rect><path d="M4 8 V17 M18 15 V17" stroke="#7C3AED" stroke-width="1.2" stroke-linecap="round"></path></svg>Post-op bed<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#E8F5EC"></circle><path d="M4.8 8.2 l2.2 2.2 l4.2 -4.6" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+      </div>
+    </div>
+
+    <div class="card" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px">
+      <svg aria-hidden="true" width="30" height="30" viewBox="0 0 30 30"><rect width="30" height="30" rx="8" fill="#E8F5EC"></rect><rect x="6" y="12" width="18" height="12" fill="#FFFFFF" stroke="#15803D" stroke-width="1.3"></rect><path d="M4 13 L15 5 L26 13Z" fill="#15803D"></path></svg>
+      <div style="flex: 1"><div class="m" style="font-size: 12px; font-weight: 600">Backup, asked at the same time</div><div class="t" style="font-size: 14px">SDH Kheri</div></div>
+      <div style="font-size: 13px; font-weight: 600; color: #475467">63 min · 25 km</div>
+    </div>
+
+    <div class="card" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-color: #FECDCA; background: #FFFBFA">
+      <svg aria-hidden="true" width="30" height="30" viewBox="0 0 30 30"><rect width="30" height="30" rx="8" fill="#FEE4E2"></rect><rect x="6" y="12" width="18" height="12" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.3"></rect><path d="M4 13 L15 5 L26 13Z" fill="#DC2626"></path><path d="M8 8 L22 22" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round"></path></svg>
+      <div style="flex: 1"><div class="t" style="font-size: 14px">CHC Sonpur · 25 min</div><div style="font-size: 12px; color: #B42318; font-weight: 600">Skipped: no anaesthetist, no B+ blood</div></div>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-top: 1px solid #E4E7EC; padding: 12px 16px 26px 16px; display: flex; gap: 10px">
+    <button type="button" style="flex: 2; height: 52px; border-radius: 10px; border: 1px solid #D0D5DD; background: #FFFFFF; font-family: Urbanist, sans-serif; font-size: 16px; font-weight: 700; color: #1D2939">Change</button>
+    <a style="flex: 3; height: 52px; border-radius: 10px; background: #15803D; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 700">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M4 12 L20 4 L14 20 L11.5 13.5Z" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"></path></svg>
+      Send referral
+    </a>
+  </div>
+</div></div>
+<div class="slide" data-tap="195,160" data-cap="Referral sent. The hospital has 2 minutes to say yes, the ambulance is already moving."><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F5F7FA; font-family: Urbanist, sans-serif; color: #1D2939">
+
+  <svg aria-hidden="true" width="390" height="120" viewBox="0 0 390 120" style="position: absolute; top: 0; left: 0">
+    <rect width="390" height="120" fill="#E8F5EC"></rect>
+    <g fill="none" stroke="#15803D" stroke-opacity="0.10" stroke-width="1.2"><path d="M-20 40 C60 10 140 70 220 40 S340 0 420 50"></path><path d="M-20 80 C70 50 150 110 230 80 S340 40 420 90"></path></g>
+  </svg>
+
+  <div style="position: relative; padding: 46px 16px 0 16px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <a aria-label="Back" style="width: 40px; height: 40px; border-radius: 8px; background: #FFFFFF; border: 1px solid #CDEBD6; display: flex; align-items: center; justify-content: center">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="#1D2939" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </a>
+      <div style="flex: 1">
+        <h1 style="margin: 0; font-size: 22px; font-weight: 700">MK-1001</h1>
+        <div style="font-size: 13px; color: #475467; font-weight: 500">Lakshmi Devi · B+ · heavy bleeding</div>
+      </div>
+      <svg aria-hidden="true" width="38" height="38" viewBox="0 0 46 46"><rect width="46" height="46" rx="10" fill="#FEE4E2"></rect><path d="M23 9 C23 9 13.5 20 13.5 26.4 C13.5 31.8 17.7 36 23 36 C28.3 36 32.5 31.8 32.5 26.4 C32.5 20 23 9 23 9Z" fill="#DC2626"></path></svg>
+    </div>
+
+    <div style="position: relative; background: #15803D; border-radius: 10px; overflow: hidden; color: #FFFFFF">
+      <svg aria-hidden="true" width="358" height="170" viewBox="0 0 358 170" style="position: absolute; top: 0; left: 0">
+        <g fill="none" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="1.3"><circle cx="318" cy="24" r="30"></circle><circle cx="318" cy="24" r="58"></circle><circle cx="318" cy="24" r="86"></circle><circle cx="318" cy="24" r="114"></circle></g>
+      </svg>
+      <div style="position: relative; display: flex; align-items: center; gap: 16px; padding: 18px 18px 0">
+        <svg role="img" aria-label="1 minute 24 seconds left of 2 minutes" width="88" height="88" viewBox="0 0 96 96" style="flex: none">
+          <circle cx="48" cy="48" r="40" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="7"></circle>
+          <circle cx="48" cy="48" r="40" fill="none" stroke="#FDE68A" stroke-width="7" stroke-linecap="round" stroke-dasharray="176 251" transform="rotate(-90 48 48)"></circle>
+          <text x="48" y="55" text-anchor="middle" font-family="Urbanist, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">1:24</text>
+        </svg>
+        <div style="display: flex; flex-direction: column; gap: 5px">
+          <div style="font-size: 18px; font-weight: 700; line-height: 1.2">Waiting for the hospital's yes</div>
+          <div style="font-size: 13px; font-weight: 500; color: #CDEBD6; line-height: 1.4">The ambulance is already on its way. No reply in 2:00 rings the labour room.</div>
+        </div>
+      </div>
+      <div style="height: 18px"></div>
+    </div>
+
+    <div>
+      <div class="t" style="font-size: 15px; margin-bottom: 7px">Hospitals asked</div>
+      <div class="card" style="overflow: hidden">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid #F2F4F7">
+          <svg aria-hidden="true" width="40" height="40" viewBox="0 0 100 44" preserveAspectRatio="xMidYMid slice" style="border-radius: 8px; flex: none"><rect width="100" height="44" fill="#E8F5EC"></rect><rect x="34" y="14" width="32" height="24" fill="#FFFFFF" stroke="#15803D" stroke-width="2"></rect><rect x="42" y="6" width="16" height="32" fill="#FFFFFF" stroke="#15803D" stroke-width="2"></rect><path d="M50 12 v8 M46 16 h8" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round"></path></svg>
+          <div style="flex: 1"><div class="t" style="font-size: 15px">DH Devgarh</div><div style="font-size: 13px; color: #B45309; font-weight: 600">Waiting for reply</div></div>
+          <div style="font-size: 12px; font-weight: 700; color: #15803D; background: #E8F5EC; padding: 5px 8px; border-radius: 6px">First choice</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px">
+          <svg aria-hidden="true" width="40" height="40" viewBox="0 0 100 44" preserveAspectRatio="xMidYMid slice" style="border-radius: 8px; flex: none"><rect width="100" height="44" fill="#E8F5EC"></rect><rect x="28" y="16" width="44" height="24" fill="#FFFFFF" stroke="#15803D" stroke-width="2"></rect><path d="M24 18 L50 4 L76 18Z" fill="#15803D"></path></svg>
+          <div style="flex: 1"><div class="t" style="font-size: 15px">SDH Kheri</div><div style="font-size: 13px; color: #B45309; font-weight: 600">Waiting for reply</div></div>
+          <div style="font-size: 12px; font-weight: 700; color: #475467; background: #F2F4F7; padding: 5px 8px; border-radius: 6px">Backup</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px">
+      <svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44" style="flex: none"><rect width="44" height="44" rx="22" fill="#DBEAFE"></rect><circle cx="22" cy="16" r="6" fill="#F2C9A8"></circle><path d="M15 15 C15 8 29 8 29 15 C26 12 18 12 15 15Z" fill="#1E3A8A"></path><path d="M10 38 C10 29 15 25 22 25 C29 25 34 29 34 38Z" fill="#2563EB"></path><path d="M19 27 L22 31 L25 27" fill="none" stroke="#FFFFFF" stroke-width="1.4"></path></svg>
+      <div style="flex: 1"><div class="t" style="font-size: 15px">108 · RJ-AMB-02</div><div class="m" style="font-size: 13px">Driver Ramesh · coming to PHC Rampur</div></div>
+      <div style="width: 38px; height: 38px; border-radius: 19px; background: #E8F5EC; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M6 4 H10 L12 9 L9.4 11 C10.6 13.6 12.4 15.4 15 16.6 L17 14 L21 16 V19 C21 20.6 19.8 22 18 22 C10.4 22 2 13.6 2 6 C2 5 3 4 6 4Z" fill="#15803D"></path></svg></div>
+    </div>
+
+    <div class="card" style="padding: 12px 14px 4px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px"><div class="t" style="font-size: 15px">Timeline</div><a style="font-size: 13px; font-weight: 700">See all 6</a></div>
+      <div class="tl">
+        <div style="display: flex; flex-direction: column; align-items: center"><div class="dot" style="background: #FEF3C7"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" fill="#FFFFFF" stroke="#D97706" stroke-width="2"></rect><path d="M1 9 L12 2 L23 9Z" fill="#D97706"></path></svg></div><div class="line"></div></div>
+        <div class="body"><div style="font-size: 12px; color: #B45309; font-weight: 700">21:02</div><div style="font-size: 13px; font-weight: 500">DH Devgarh and SDH Kheri asked together</div></div>
+      </div>
+      <div class="tl">
+        <div style="display: flex; flex-direction: column; align-items: center"><div class="dot" style="background: #DBEAFE"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><rect x="2" y="8" width="12" height="9" rx="2" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"></rect><path d="M14 10 H19 L22 13 V17 H14Z" fill="#2563EB"></path></svg></div><div class="line"></div></div>
+        <div class="body"><div style="font-size: 12px; color: #2563EB; font-weight: 700">21:02</div><div style="font-size: 13px; font-weight: 500">108 sent to PHC Rampur</div></div>
+      </div>
+      <div class="tl">
+        <div style="display: flex; flex-direction: column; align-items: center"><div class="dot" style="background: #E8F5EC"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><path d="M3 12 L21 4 L15 21 L12 14Z" fill="#15803D"></path></svg></div></div>
+        <div class="body" style="padding-bottom: 8px"><div style="font-size: 12px; color: #15803D; font-weight: 700">21:01</div><div style="font-size: 13px; font-weight: 500">Referral sent by Sister Kavitha</div></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<div class="slide" data-tap="195,330" data-cap="Meanwhile the labour room checks in by voice and sees mothers coming."><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F5F7FA; font-family: Urbanist, sans-serif; color: #1D2939">
+
+  <svg aria-hidden="true" width="390" height="180" viewBox="0 0 390 180" style="position: absolute; top: 0; left: 0">
+    <rect width="390" height="180" fill="#E8F5EC"></rect>
+    <g fill="none" stroke="#15803D" stroke-opacity="0.10" stroke-width="1.2"><path d="M-20 60 C60 30 140 90 220 60 S340 20 420 70"></path><path d="M-20 100 C70 70 150 130 230 100 S340 60 420 110"></path></g>
+  </svg>
+
+  <div style="position: relative; padding: 46px 16px 0 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 12px; padding-left: 14px">
+      <a aria-label="Back to workspaces" style="width: 40px; height: 40px; border-radius: 8px; background: #FFFFFF; border: 1px solid #CDEBD6; display: flex; align-items: center; justify-content: center">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="#1D2939" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </a>
+      <div style="flex: 1">
+        <h1 style="margin: 0; font-size: 21px; font-weight: 700">DH Devgarh</h1>
+        <div style="font-size: 13px; color: #475467; font-weight: 500">Labour room · Sister Anjali</div>
+      </div>
+    </div>
+
+    <div class="card" style="padding: 14px; display: flex; flex-direction: column; gap: 12px; margin-top: 10px">
+      <div style="display: flex; align-items: center; gap: 14px">
+        <svg role="img" aria-label="15 of 17 items ready" width="64" height="64" viewBox="0 0 64 64" style="flex: none">
+          <circle cx="32" cy="32" r="26" fill="none" stroke="#E8F5EC" stroke-width="7"></circle>
+          <circle cx="32" cy="32" r="26" fill="none" stroke="#15803D" stroke-width="7" stroke-linecap="round" stroke-dasharray="144 163" transform="rotate(-90 32 32)"></circle>
+          <text x="32" y="37" text-anchor="middle" font-family="Urbanist, sans-serif" font-size="15" font-weight="700" fill="#1D2939">15/17</text>
+        </svg>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 3px">
+          <div style="display: flex; align-items: center; gap: 8px"><div class="t" style="font-size: 17px">Ready tonight</div><div style="font-size: 12px; font-weight: 700; color: #15803D; background: #E8F5EC; padding: 3px 8px; border-radius: 6px">Open</div></div>
+          <div class="m" style="font-size: 13px">Checked in 19:20 by voice</div>
+          <div style="font-size: 13px; color: #B42318; font-weight: 600">No HDU bed · 1 not said</div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 7px">
+        <div class="g"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 22 22" style="flex: none"><rect width="22" height="22" rx="6" fill="#DBEAFE"></rect><circle cx="11" cy="8" r="3.2" fill="#F2C9A8"></circle><path d="M5 19 C5 14.4 7.6 12.6 11 12.6 C14.4 12.6 17 14.4 17 19Z" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.2"></path></svg><span style="width: 96px">Staff</span><div class="bar"><i style="width: 100%; background: #2563EB"></i></div><span class="n" style="color: #2563EB">3/3</span></div>
+        <div class="g"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 22 22" style="flex: none"><rect width="22" height="22" rx="6" fill="#EDE9FE"></rect><rect x="4" y="11" width="14" height="4" rx="1.5" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.2"></rect><rect x="5" y="7.5" width="5" height="3.5" rx="1.7" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.1"></rect><path d="M4 8 V17 M18 15 V17" stroke="#7C3AED" stroke-width="1.2" stroke-linecap="round"></path></svg><span style="width: 96px">Rooms and beds</span><div class="bar"><i style="width: 75%; background: #DC2626"></i></div><span class="n" style="color: #B42318">3/4</span></div>
+        <div class="g"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 22 22" style="flex: none"><rect width="22" height="22" rx="6" fill="#FEE4E2"></rect><path d="M11 4 C11 4 5.6 10 5.6 13.6 C5.6 16.6 8 18.8 11 18.8 C14 18.8 16.4 16.6 16.4 13.6 C16.4 10 11 4 11 4Z" fill="#DC2626"></path></svg><span style="width: 96px">Blood and drugs</span><div class="bar"><i style="width: 100%; background: #DC2626"></i></div><span class="n" style="color: #DC2626">6/6</span></div>
+        <div class="g"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 22 22" style="flex: none"><rect width="22" height="22" rx="6" fill="#CFFAFE"></rect><rect x="8.5" y="8" width="5" height="10" rx="2" fill="#FFFFFF" stroke="#0891B2" stroke-width="1.2"></rect><rect x="9.5" y="5" width="3" height="3" fill="#0891B2"></rect></svg><span style="width: 96px">Equipment, lab</span><div class="bar"><i style="width: 100%; background: #0891B2"></i></div><span class="n" style="color: #0891B2">4/4</span></div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 8px; background: #F5F7FA; border-radius: 8px; padding: 8px 10px">
+        <div style="font-size: 12px; font-weight: 700; color: #667085; width: 52px">Blood units</div>
+        <div style="display: flex; gap: 10px; font-size: 13px; font-weight: 700">
+          <span style="display: inline-flex; align-items: center; gap: 4px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 12 12"><path d="M6 1 C6 1 2.4 5 2.4 7.4 C2.4 9.4 3.9 11 6 11 C8.1 11 9.6 9.4 9.6 7.4 C9.6 5 6 1 6 1Z" fill="#DC2626"></path></svg>B+ 6</span>
+          <span style="display: inline-flex; align-items: center; gap: 4px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 12 12"><path d="M6 1 C6 1 2.4 5 2.4 7.4 C2.4 9.4 3.9 11 6 11 C8.1 11 9.6 9.4 9.6 7.4 C9.6 5 6 1 6 1Z" fill="#F97066"></path></svg>O+ 5</span>
+          <span style="display: inline-flex; align-items: center; gap: 4px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 12 12"><path d="M6 1 C6 1 2.4 5 2.4 7.4 C2.4 9.4 3.9 11 6 11 C8.1 11 9.6 9.4 9.6 7.4 C9.6 5 6 1 6 1Z" fill="#FDA29B"></path></svg>A+ 4</span>
+          <span style="display: inline-flex; align-items: center; gap: 4px; color: #2563EB"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 12 12"><circle cx="6" cy="4" r="2.2" fill="#2563EB"></circle><path d="M2 11 C2 8 4 7 6 7 C8 7 10 8 10 11Z" fill="#2563EB"></path></svg>4 nurses</span>
+        </div>
+      </div>
+    </div>
+
+    <a style="position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; background: #15803D; border-radius: 10px; padding: 14px 16px; color: #FFFFFF">
+      <svg aria-hidden="true" width="200" height="80" viewBox="0 0 200 80" style="position: absolute; right: 0; top: 0"><g fill="none" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="1.3"><circle cx="170" cy="20" r="26"></circle><circle cx="170" cy="20" r="50"></circle><circle cx="170" cy="20" r="74"></circle></g><path d="M118 62 v-8 M126 66 v-16 M134 62 v-24 M142 66 v-12 M150 62 v-18" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="3" stroke-linecap="round"></path></svg>
+      <svg aria-hidden="true" width="50" height="50" viewBox="0 0 52 52" style="position: relative; flex: none"><rect width="52" height="52" rx="10" fill="#FFFFFF" fill-opacity="0.16"></rect><rect x="20" y="10" width="12" height="20" rx="6" fill="#FFFFFF"></rect><path d="M15 25 a11 11 0 0 0 22 0 M26 36 v6 M20 42 h12" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path><path d="M40 16 c2 2.5 2 6.5 0 9 M44 13 c3.6 4 3.6 11 0 15" fill="none" stroke="#FDE68A" stroke-width="2" stroke-linecap="round"></path></svg>
+      <div style="position: relative; flex: 1"><div style="font-size: 17px; font-weight: 700">Shift check-in</div><div style="font-size: 13px; color: #CDEBD6; font-weight: 500">Speak in Hindi or English · 20 seconds</div></div>
+    </a>
+
+    <div style="display: flex; background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 10px; padding: 4px">
+      <button type="button" style="flex: 1; height: 44px; border: 0; border-radius: 8px; background: #E8F5EC; font-family: Urbanist, sans-serif; font-size: 15px; font-weight: 700; color: #15803D">Taking mothers</button>
+      <button type="button" style="flex: 1; height: 44px; border: 0; border-radius: 8px; background: transparent; font-family: Urbanist, sans-serif; font-size: 15px; font-weight: 700; color: #667085">Full for 2 hours</button>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div class="t" style="font-size: 17px">Mothers coming here</div>
+      <div class="card" style="padding: 12px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <svg aria-hidden="true" width="44" height="44" viewBox="0 0 46 46" style="flex: none"><rect width="46" height="46" rx="10" fill="#FEE4E2"></rect><path d="M23 9 C23 9 13.5 20 13.5 26.4 C13.5 31.8 17.7 36 23 36 C28.3 36 32.5 31.8 32.5 26.4 C32.5 20 23 9 23 9Z" fill="#DC2626"></path></svg>
+          <div style="flex: 1"><div class="t" style="font-size: 15px">MK-1001 · heavy bleeding</div><div class="m" style="font-size: 13px">B+ · age 24 · arriving about 21:56</div></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #475467; font-weight: 500; background: #F5F7FA; border-radius: 8px; padding: 8px 10px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 12 12"><path d="M6 1 C6 1 2.4 5 2.4 7.4 C2.4 9.4 3.9 11 6 11 C8.1 11 9.6 9.4 9.6 7.4 C9.6 5 6 1 6 1Z" fill="#DC2626"></path></svg>Blood bank holding 1 unit of B+</div>
+        <button type="button" style="height: 46px; border: 0; border-radius: 10px; background: #15803D; font-family: Urbanist, sans-serif; font-size: 15px; font-weight: 700; color: #FFFFFF">Team at the door</button>
+      </div>
+    </div>
+  </div>
+</div></div>
+<div class="slide" data-tap="195,772" data-cap="The labour room is alerted and confirms: all ready, send her."><div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FBF7F6; font-family: Urbanist, sans-serif; color: #1D2939">
+
+  <svg aria-hidden="true" width="390" height="844" viewBox="0 0 390 844" style="position: absolute; top: 0; left: 0">
+    <defs><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#DC2626" fill-opacity="0.07"></circle></pattern></defs>
+    <rect width="390" height="844" fill="url(#pgdots)"></rect>
+    <g fill="none" stroke="#DC2626" stroke-opacity="0.07" stroke-width="1.2"><circle cx="360" cy="40" r="60"></circle><circle cx="360" cy="40" r="110"></circle><circle cx="360" cy="40" r="160"></circle><circle cx="360" cy="40" r="210"></circle></g>
+  </svg>
+
+  <div style="position: relative; padding: 46px 16px 0 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <svg aria-hidden="true" width="36" height="36" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#FEE4E2"></rect><path d="M14 27 H26 L24.6 24 V18.6 C24.6 15.6 22.6 13.4 20 13.4 C17.4 13.4 15.4 15.6 15.4 18.6 V24Z" fill="#DC2626"></path><path d="M17.8 28.6 a2.4 2.4 0 0 0 4.4 0" fill="none" stroke="#DC2626" stroke-width="1.8"></path><path d="M10 14 q-2 3 0 6 M30 14 q2 3 0 6" fill="none" stroke="#F97066" stroke-width="1.8" stroke-linecap="round"></path></svg>
+      <div style="flex: 1; font-size: 14px; font-weight: 600; color: #475467">DH Devgarh labour room</div>
+      <button type="button" aria-label="Close" style="width: 40px; height: 40px; border-radius: 8px; border: 1px solid #E4E7EC; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#1D2939" stroke-width="2" stroke-linecap="round"></path></svg></button>
+    </div>
+
+    <div style="position: relative; overflow: hidden; background: #DC2626; border-radius: 10px; padding: 16px; color: #FFFFFF; display: flex; flex-direction: column; gap: 12px">
+      <svg aria-hidden="true" width="358" height="170" viewBox="0 0 358 170" style="position: absolute; top: 0; left: 0">
+        <g fill="none" stroke="#FFFFFF" stroke-opacity="0.11" stroke-width="1.4"><circle cx="318" cy="40" r="30"></circle><circle cx="318" cy="40" r="58"></circle><circle cx="318" cy="40" r="86"></circle></g>
+              </svg>
+      <div style="position: relative; display: flex; align-items: center; gap: 8px"><div style="width: 8px; height: 8px; border-radius: 4px; background: #FFFFFF"></div><div style="font-size: 12px; font-weight: 700; letter-spacing: 1.2px; color: #FFE4E1">INCOMING · FIRST CHOICE</div></div>
+      <h1 style="position: relative; margin: 0; font-size: 28px; line-height: 1.1; font-weight: 700; max-width: 240px">Heavy bleeding after birth</h1>
+      <div style="position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <div style="background: #FFFFFF; border-radius: 8px; padding: 9px 6px; text-align: center"><div style="font-size: 20px; font-weight: 700; color: #B42318">B+</div><div style="font-size: 12px; font-weight: 500; color: #667085">blood</div></div>
+        <div style="background: #FFFFFF; border-radius: 8px; padding: 9px 6px; text-align: center"><div style="font-size: 20px; font-weight: 700">24</div><div style="font-size: 12px; font-weight: 500; color: #667085">age</div></div>
+        <div style="background: #FFFFFF; border-radius: 8px; padding: 9px 6px; text-align: center"><div style="font-size: 20px; font-weight: 700">21:56</div><div style="font-size: 12px; font-weight: 500; color: #667085">arrives</div></div>
+      </div>
+    </div>
+
+    <div class="card" style="padding: 10px 14px">
+      <svg role="img" aria-label="Ambulance on the way from PHC Rampur, 54 minutes" width="326" height="50" viewBox="0 0 326 50">
+        <path d="M10 18 H316" stroke="#E4E7EC" stroke-width="5" stroke-linecap="round"></path>
+        <path d="M10 18 H100" stroke="#DC2626" stroke-width="5" stroke-linecap="round"></path>
+        <circle cx="10" cy="18" r="6.5" fill="#DC2626"></circle>
+        <path d="M316 4 c-6 0 -10 4.4 -10 9.6 c0 7 10 15.4 10 15.4 s10 -8.4 10 -15.4 c0 -5.2 -4 -9.6 -10 -9.6z" fill="#15803D"></path>
+        <path d="M316 8.6 v8.4 M311.8 12.8 h8.4" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"></path>
+        <g transform="translate(84 1)"><rect x="0" y="3" width="20" height="14" rx="2.6" fill="#FFFFFF" stroke="#1D2939" stroke-width="1.3"></rect><path d="M20 7 H25 L30 12 V17 H20Z" fill="#DBEAFE" stroke="#1D2939" stroke-width="1.3" stroke-linejoin="round"></path><path d="M10 6 v8 M6 10 h8" stroke="#DC2626" stroke-width="2" stroke-linecap="round"></path><circle cx="6" cy="18" r="2.6" fill="#1D2939"></circle><circle cx="25" cy="18" r="2.6" fill="#1D2939"></circle></g>
+        <text x="2" y="44" font-family="Urbanist, sans-serif" font-size="12" font-weight="600" fill="#667085">PHC Rampur</text>
+        <text x="324" y="44" text-anchor="end" font-family="Urbanist, sans-serif" font-size="12" font-weight="700" fill="#1D2939">You · 54 min</text>
+      </svg>
+    </div>
+
+    <div>
+      <div class="t" style="font-size: 15px; margin-bottom: 7px">Keep ready</div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+        <div class="k"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><rect width="22" height="22" rx="6" fill="#FEE4E2"></rect><path d="M11 4 C11 4 5.6 10 5.6 13.6 C5.6 16.6 8 18.8 11 18.8 C14 18.8 16.4 16.6 16.4 13.6 C16.4 10 11 4 11 4Z" fill="#DC2626"></path></svg>2 units B+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#E8F5EC"></circle><path d="M4.8 8.2 l2.2 2.2 l4.2 -4.6" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+        <div class="k"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><rect width="22" height="22" rx="6" fill="#DBEAFE"></rect><circle cx="11" cy="8" r="3.2" fill="#F2C9A8"></circle><path d="M5 19 C5 14.4 7.6 12.6 11 12.6 C14.4 12.6 17 14.4 17 19Z" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.2"></path></svg>Obstetrician<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#E8F5EC"></circle><path d="M4.8 8.2 l2.2 2.2 l4.2 -4.6" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+        <div class="k"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><rect width="22" height="22" rx="6" fill="#CFFAFE"></rect><rect x="8.5" y="8" width="5" height="10" rx="2" fill="#FFFFFF" stroke="#0891B2" stroke-width="1.2"></rect><rect x="9.5" y="5" width="3" height="3" fill="#0891B2"></rect></svg>Anaesthetist<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#E8F5EC"></circle><path d="M4.8 8.2 l2.2 2.2 l4.2 -4.6" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+        <div class="k"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><rect width="22" height="22" rx="6" fill="#FEF3C7"></rect><path d="M5 11 A6 6 0 0 1 17 11Z" fill="#FDE68A" stroke="#D97706" stroke-width="1.2"></path><path d="M11 11 v6 M7.5 18 h7" stroke="#D97706" stroke-width="1.3" stroke-linecap="round"></path></svg>Theatre free<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#E8F5EC"></circle><path d="M4.8 8.2 l2.2 2.2 l4.2 -4.6" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+        <div class="k"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><rect width="22" height="22" rx="6" fill="#FCE7F3"></rect><rect x="8" y="7" width="6" height="11" rx="1.5" fill="#FFFFFF" stroke="#DB2777" stroke-width="1.2"></rect><rect x="9" y="4.5" width="4" height="2.5" fill="#DB2777"></rect><rect x="8.6" y="12" width="4.8" height="5" fill="#F9A8D4"></rect></svg>Uterotonics<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#E8F5EC"></circle><path d="M4.8 8.2 l2.2 2.2 l4.2 -4.6" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+        <div class="k"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><rect width="22" height="22" rx="6" fill="#EDE9FE"></rect><rect x="4" y="11" width="14" height="4" rx="1.5" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.2"></rect><rect x="5" y="7.5" width="5" height="3.5" rx="1.7" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.1"></rect><path d="M4 8 V17 M18 15 V17" stroke="#7C3AED" stroke-width="1.2" stroke-linecap="round"></path></svg>Post-op bed<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#E8F5EC"></circle><path d="M4.8 8.2 l2.2 2.2 l4.2 -4.6" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+        <div class="k" style="grid-column: 1 / -1"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><rect width="22" height="22" rx="6" fill="#E0F2FE"></rect><rect x="7" y="4" width="8" height="10" rx="2.4" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.2"></rect><path d="M11 14 v4" stroke="#0284C7" stroke-width="1.3" stroke-linecap="round"></path><path d="M11 6.4 c0 0 -1.6 1.8 -1.6 2.8 c0 0.9 0.7 1.5 1.6 1.5 c0.9 0 1.6 -0.6 1.6 -1.5 c0 -1 -1.6 -2.8 -1.6 -2.8Z" fill="#0284C7"></path></svg>IV fluids and cannulas<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#E8F5EC"></circle><path d="M4.8 8.2 l2.2 2.2 l4.2 -4.6" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-top: 1px solid #E4E7EC; padding: 12px 16px 26px 16px; display: flex; flex-direction: column; gap: 8px">
+    <button type="button" style="height: 54px; border: 0; border-radius: 10px; background: #15803D; font-family: Urbanist, sans-serif; font-size: 17px; font-weight: 700; color: #FFFFFF">All ready, send her</button>
+    <div style="display: flex; gap: 8px">
+      <button type="button" style="flex: 1; height: 48px; border: 1px solid #FCD34D; border-radius: 10px; background: #FEF3C7; font-family: Urbanist, sans-serif; font-size: 15px; font-weight: 700; color: #92400E">Ready in __ min</button>
+      <button type="button" style="flex: 1; height: 48px; border: 1px solid #FECDCA; border-radius: 10px; background: #FEF3F2; font-family: Urbanist, sans-serif; font-size: 15px; font-weight: 700; color: #B42318">Not available</button>
+    </div>
+  </div>
+</div></div>
+<div id="tap"></div></div>
+<div id="side"><div id="kick"></div><div id="cap"></div><div id="pgdots"></div></div></div>
+<script>
+const sl=[...document.querySelectorAll('.slide')],cap=document.getElementById('cap'),kick=document.getElementById('kick'),tap=document.getElementById('tap'),dots=document.getElementById('pgdots');
+sl.forEach(()=>dots.appendChild(document.createElement('i')));
+function fit(){document.getElementById('phone').style.setProperty('--s',Math.min(1,(innerHeight-40)/864))}fit();onresize=fit;
+function show(i){sl.forEach((s,k)=>s.classList.toggle('on',k==i));[...dots.children].forEach((d,k)=>d.classList.toggle('on',k<=i));
+cap.style.opacity=0;setTimeout(()=>{cap.textContent=sl[i].dataset.cap;kick.textContent='STEP '+(i+1)+' OF '+sl.length;cap.style.opacity=1},350);
+setTimeout(()=>{const [x,y]=sl[i].dataset.tap.split(',');tap.style.left=x+'px';tap.style.top=y+'px';tap.classList.remove('go');void tap.offsetWidth;tap.classList.add('go')},5200)}
+window.onerror=function(m){var s=document.getElementById('start');if(s)s.insertAdjacentHTML('beforeend','<div style=color:#FCA5A5>'+m+'</div>')};document.getElementById('go').addEventListener('click',()=>{document.getElementById('start').remove();let i=0;show(0);const t=setInterval(()=>{i++;if(i>=sl.length){clearInterval(t);return}show(i)},7000)});
+</script></body></html>

@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "org.matrikavach.matri_kavach"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk { version = release(37) { minorApiLevel = 0 } }
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -46,4 +46,9 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// Firebase (push) turns on as soon as google-services.json is in android/app/
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:matri_kavach/Common/Widgets/BigButton.dart';
 import 'package:matri_kavach/Helpers/Fonts.dart';
+import 'package:matri_kavach/Helpers/Lang.dart';
 import 'package:matri_kavach/Helpers/Responsive.dart';
 import 'package:matri_kavach/Referral/Domain/Checklists.dart';
 
@@ -24,11 +25,11 @@ class _ArrivalOutcomeCardState extends State<ArrivalOutcomeCard> {
     bool canSubmit = arrival != null && (arrival != 1 || (ready != null && outcome != null && (ready == true || missing != null)));
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.circular(8)),
+      decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.zero),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("Close the loop",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
+          Text(tr("Close the loop"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
           const SizedBox(height: 12,),
           _question(context, "Did she arrive?"),
           Wrap(spacing: 8,runSpacing: 8,children: [
@@ -54,7 +55,7 @@ class _ArrivalOutcomeCardState extends State<ArrivalOutcomeCard> {
             _option(context, "2 Other", outcome == "Other", () => setState(() { outcome = "Other"; })),
           ],),
           const SizedBox(height: 16,),
-          BigButton(label: "Submit and close case",color: const Color(0xFF15803D),icon: Icons.task_alt_rounded,onTap: canSubmit ? _onSubmit : null,),
+          BigButton(label: "Submit and close case",color: const Color(0xFF2E3790),icon: Icons.task_alt_rounded,onTap: canSubmit ? _onSubmit : null,),
         ],
       ),
     );
@@ -68,22 +69,22 @@ class _ArrivalOutcomeCardState extends State<ArrivalOutcomeCard> {
 Widget _question(BuildContext context,String text){
   return Padding(
     padding: const EdgeInsets.only(bottom: 8),
-    child: Text(text,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF777777),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),),
+    child: Text(tr(text),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF777777),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),),
   );
 }
 
 Widget _option(BuildContext context,String label,bool selected,VoidCallback onTap){
   return InkWell(
     onTap: onTap,
-    borderRadius: BorderRadius.circular(8),
+    borderRadius: BorderRadius.zero,
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 14,vertical: 10),
       decoration: BoxDecoration(
-        color: selected ? const Color(0xFF15803D) : const Color(0xFFF5F7FA),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: selected ? const Color(0xFF15803D) : const Color(0xFFF0F1F4)),
+        color: selected ? const Color(0xFF2E3790) : const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.zero,
+        border: Border.all(color: selected ? const Color(0xFF2E3790) : const Color(0xFFE3E6F0)),
       ),
-      child: Text(label,style: TextStyle(fontFamily: Fonts.urbanist,color: selected ? Colors.white : const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
+      child: Text(tr(label),style: TextStyle(fontFamily: Fonts.urbanist,color: selected ? Colors.white : const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
     ),
   );
 }

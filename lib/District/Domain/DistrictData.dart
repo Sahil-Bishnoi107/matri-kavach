@@ -3,6 +3,7 @@ import 'package:matri_kavach/District/Domain/Checkin.dart';
 import 'package:matri_kavach/District/Domain/Facility.dart';
 import 'package:matri_kavach/District/Domain/Patient.dart';
 import 'package:matri_kavach/District/Domain/Phc.dart';
+import 'package:matri_kavach/Helpers/ServerClock.dart';
 
 class DistrictData{
   String name;
@@ -41,5 +42,25 @@ class DistrictData{
 
   Facility facility(String id){
     return facilities.firstWhere((f) => f.id == id);
+  }
+
+  factory DistrictData.fromApi(Map<String, dynamic> json){
+    ServerClock.sync(json["serverNow"]);
+    List<Facility> facilities = [];
+    for(var v in json["facilities"]){
+      facilities.add(Facility.fromJson(v));
+    }
+    List<Ambulance> ambulances = [];
+    for(var v in json["ambulances"]){
+      ambulances.add(Ambulance.fromJson(v));
+    }
+    Map<String, Checkin> checkins = {};
+    for(var v in json["checkins"]){
+      Checkin c = Checkin.fromApi(v);
+      checkins[c.facilityId] = c;
+    }
+    Map<String, DateTime> fullAt = {};
+    (json["fullAt"] as Map<String, dynamic>).forEach((k, v){ fullAt[k] = ServerClock.parse(v); });
+    return DistrictData(name: json["name"],phc: Phc.fromJson(json["phc"]),mother: Patient.fromJson(json["mother"]),facilities: facilities,ambulances: ambulances,checkins: checkins,fullAt: fullAt);
   }
 }

@@ -1,5 +1,6 @@
 import 'package:matri_kavach/District/Domain/Checkin.dart';
 import 'package:matri_kavach/District/Domain/Facility.dart';
+import 'package:matri_kavach/Helpers/Lang.dart';
 import 'package:matri_kavach/Referral/Domain/Checklists.dart';
 
 class FacilityStatus{
@@ -12,19 +13,27 @@ class FacilityStatus{
 
   bool get isReady => status == RoutingEngine.ready;
 
+  factory FacilityStatus.fromJson(Map<String, dynamic> json,List<Facility> facilities){
+    List<String> missing = [];
+    for(var v in json["missing"]){
+      missing.add(v);
+    }
+    return FacilityStatus(facility: facilities.firstWhere((f) => f.id == json["facilityId"]),status: json["status"],missing: missing,eta: json["eta"],checkin: json["checkin"] == null ? null : Checkin.fromApi(json["checkin"]));
+  }
+
   String reason(String? bloodGroup){
-    if(status == RoutingEngine.full){return "pressed FULL";}
-    if(status == RoutingEngine.uncertain){return "no check-in this shift";}
+    if(status == RoutingEngine.full){return tr("pressed FULL");}
+    if(status == RoutingEngine.uncertain){return tr("no check-in this shift");}
     List<String> parts = [];
     for(String m in missing){
       if(m == "blood_stock"){
-        parts.add("no ${bloodGroup ?? ""} blood".replaceAll("  ", " "));
+        parts.add(trf("no {0} blood", [bloodGroup ?? ""]).replaceAll("  ", " "));
       }
       else{
-        parts.add("no ${Checklists.item(m).short}");
+        parts.add(trf("no {0}", [tr(Checklists.item(m).short)]));
       }
     }
-    return "${parts.join(", ")} tonight";
+    return trf("{0} tonight", [parts.join(", ")]);
   }
 }
 
@@ -35,6 +44,20 @@ class Proposal{
   List<FacilityStatus> skipped;
   FacilityStatus? fallback;
   Proposal({required this.routed,required this.proposed,required this.backup,required this.skipped,required this.fallback});
+
+  factory Proposal.fromJson(Map<String, dynamic> json,List<Facility> facilities){
+    List<FacilityStatus> skipped = [];
+    for(var v in json["skipped"]){
+      skipped.add(FacilityStatus.fromJson(v, facilities));
+    }
+    return Proposal(
+      routed: json["routed"],
+      proposed: json["proposed"] == null ? null : FacilityStatus.fromJson(json["proposed"], facilities),
+      backup: json["backup"] == null ? null : FacilityStatus.fromJson(json["backup"], facilities),
+      skipped: skipped,
+      fallback: json["fallback"] == null ? null : FacilityStatus.fromJson(json["fallback"], facilities),
+    );
+  }
 }
 
 // Pure rules: no clock reads, no randomness, no AI. "now" is always passed in.

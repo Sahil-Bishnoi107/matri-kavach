@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:matri_kavach/Helpers/ServerClock.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:matri_kavach/Auth/Presentation/Pages/LoginPage.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
+import 'package:matri_kavach/Call/Presentation/Widgets/CallButton.dart';
+import 'package:matri_kavach/Call/Presentation/Widgets/CallScope.dart';
 import 'package:matri_kavach/Common/Widgets/BigButton.dart';
 import 'package:matri_kavach/Common/Widgets/StatusPill.dart';
+import 'package:matri_kavach/Common/Widgets/PageBand.dart';
 import 'package:matri_kavach/Common/Widgets/PageFrame.dart';
-import 'package:matri_kavach/Common/Widgets/PaintedBackground.dart';
 import 'package:matri_kavach/District/Domain/Checkin.dart';
 import 'package:matri_kavach/District/Domain/DistrictData.dart';
 import 'package:matri_kavach/District/Domain/Facility.dart';
@@ -13,6 +17,7 @@ import 'package:matri_kavach/District/Presentation/Bloc/DistrictBloc.dart';
 import 'package:matri_kavach/District/Presentation/Bloc/DistrictEvents.dart';
 import 'package:matri_kavach/District/Presentation/Bloc/DistrictStates.dart';
 import 'package:matri_kavach/Helpers/Fonts.dart';
+import 'package:matri_kavach/Helpers/Lang.dart';
 import 'package:matri_kavach/Helpers/Responsive.dart';
 import 'package:matri_kavach/LabourRoom/Presentation/Pages/CheckinPage.dart';
 import 'package:matri_kavach/LabourRoom/Presentation/Pages/IncomingPage.dart';
@@ -49,8 +54,10 @@ class _LabourHomePageState extends State<LabourHomePage> {
   Widget build(BuildContext context) {
     double height = MediaQuery.of(context).size.height;
     double width = MediaQuery.of(context).size.width;
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+    return CallScope(
+      party: "labour:${widget.facilityId}",
+      child: Scaffold(
+      backgroundColor: const Color(0xFFF6F7FB),
       body: BlocListener<ReferralBloc, ReferralStates>(
         listener: _onReferralState,
         child: BlocBuilder<DistrictBloc, DistrictStates>(
@@ -59,11 +66,13 @@ class _LabourHomePageState extends State<LabourHomePage> {
               DistrictData d = dState.district;
               Facility f = d.facility(widget.facilityId);
               Checkin? ci = d.checkins[f.id];
-              bool isFull = d.fullAt[f.id] != null && DateTime.now().difference(d.fullAt[f.id]!) < RoutingEngine.fullLength;
+              bool isFull = d.fullAt[f.id] != null && ServerClock.now().difference(d.fullAt[f.id]!) < RoutingEngine.fullLength;
               return PageFrame(
-                title: "${f.name} labour room",
-                subtitle: "In-charge: ${f.inCharge}",
-                background: const PaintedBackground(kind: "contours",bandHeight: 250,),
+                onLogout: _onLogout,
+                title: f.name,
+                subtitle: "${tr("Labour room")} · ${f.inCharge}",
+                color: const Color(0xFFF6F7FB),
+                background: PageBand(bandHeight: height*0.178,shapesHeight: height*0.154,),
                 child: SingleChildScrollView(
                         padding: EdgeInsets.symmetric(horizontal: width*0.04),
                         child: BlocBuilder<ReferralBloc, ReferralStates>(
@@ -74,18 +83,20 @@ class _LabourHomePageState extends State<LabourHomePage> {
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                SizedBox(height: height*0.022,),
+                                SizedBox(height: height*0.03,),
                                 for(ReferralCase c in incoming) _incomingTile(context, c, c.backupId == f.id, () => _openIncoming(c.id)),
                                 if(incoming.isNotEmpty) SizedBox(height: height*0.01,),
                                 _readinessCard(height, width, context, ci, isFull),
-                                SizedBox(height: height*0.015,),
+                                SizedBox(height: height*0.014,),
                                 _checkinCard(context, _openCheckin),
                                 SizedBox(height: height*0.014,),
                                 _fullRow(context, isFull, _onFull, _onOpen),
+                                SizedBox(height: height*0.014,),
+                                CallButton(party: "labour:${widget.facilityId}",),
                                 SizedBox(height: height*0.026,),
-                                Text("Mothers coming here",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1D2939),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 17)),),
-                                SizedBox(height: height*0.012,),
-                                if(mine.isEmpty) Text("No mothers confirmed for this room yet.",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF667085),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),),
+                                Text(tr("Mothers coming here"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 17)),),
+                                SizedBox(height: height*0.01,),
+                                if(mine.isEmpty) Text(tr("No mothers confirmed for this room yet."),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),),
                                 for(ReferralCase c in mine) _confirmedTile(context, c, d, () => _onTeam(c.id), () => _onDischarge(c.id), _onFeedback),
                                 SizedBox(height: height*0.03,),
                               ],
@@ -95,10 +106,11 @@ class _LabourHomePageState extends State<LabourHomePage> {
                       ),
               );
             }
-            return const Center(child: Text("Failed to load district"));
+            return Center(child: Text(tr("Failed to load district")));
           },
         ),
       ),
+    ),
     );
   }
 
@@ -111,6 +123,10 @@ class _LabourHomePageState extends State<LabourHomePage> {
         return;
       }
     }
+  }
+
+  void _onLogout(){
+    logOut(context);
   }
 
   void _openIncoming(String caseId){
@@ -147,14 +163,13 @@ Widget _incomingTile(BuildContext context,ReferralCase c,bool isBackup,VoidCallb
     padding: const EdgeInsets.only(bottom: 8),
     child: InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.zero,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.zero,
         child: Container(
-          color: const Color(0xFFD92D20),
+          color: const Color(0xFFC73E3E),
           child: Stack(
             children: [
-              const Positioned.fill(child: PaintedBackground(kind: "cardRings",color: Colors.white,)),
               Padding(
                 padding: const EdgeInsets.all(14),
                 child: Row(
@@ -165,15 +180,15 @@ Widget _incomingTile(BuildContext context,ReferralCase c,bool isBackup,VoidCallb
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text("INCOMING${isBackup ? " · BACKUP" : ""}",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFFFFE4E1),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 11),letterSpacing: 1),),
-                          Text("${c.emergency.label} · ${c.patient.bloodGroup ?? "?"}",style: TextStyle(fontFamily: Fonts.urbanist,color: Colors.white,fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
+                          Text(tr(isBackup ? "INCOMING · BACKUP" : "INCOMING"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFFFFE9E9),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 11),letterSpacing: 1),),
+                          Text("${tr(c.emergency.label)} · ${c.patient.bloodGroup ?? "?"}",style: TextStyle(fontFamily: Fonts.urbanist,color: Colors.white,fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
                         ],
                       ),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 6),
-                      decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.circular(6)),
-                      child: Text("Reply",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFFB42318),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
+                      decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.zero),
+                      child: Text(tr("Reply"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFFC73E3E),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
                     ),
                   ],
                 ),
@@ -189,32 +204,31 @@ Widget _incomingTile(BuildContext context,ReferralCase c,bool isBackup,VoidCallb
 Widget _checkinCard(BuildContext context,VoidCallback onTap){
   return InkWell(
     onTap: onTap,
-    borderRadius: BorderRadius.circular(10),
+    borderRadius: BorderRadius.zero,
     child: ClipRRect(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.zero,
       child: Container(
         width: double.infinity,
-        color: const Color(0xFF15803D),
+        decoration: const BoxDecoration(color: Colors.white,boxShadow: [BoxShadow(color: Color(0x142E3790),blurRadius: 20,offset: Offset(0, 6))]),
         child: Stack(
           children: [
-            const Positioned.fill(child: PaintedBackground(kind: "cardRings",color: Colors.white,)),
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 14),
               child: Row(
                 children: [
-                  SvgPicture.asset("assets/svg/mic_card.svg",height: 52,),
+                  SvgPicture.asset("assets/svg/mic_card.svg",height: 48,),
                   const SizedBox(width: 14,),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("Shift check-in",style: TextStyle(fontFamily: Fonts.urbanist,color: Colors.white,fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 17)),),
+                        Text(tr("Shift check-in"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 17)),),
                         const SizedBox(height: 2,),
-                        Text("Speak in Hindi or English · 20 seconds",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFFCDEBD6),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),),
+                        Text(tr("Speak in Hindi or English · 20 seconds"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),),
                       ],
                     ),
                   ),
-                  SvgPicture.asset("assets/svg/ic_chevron.svg",height: 20,colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),),
+                  SvgPicture.asset("assets/svg/ic_chevron.svg",height: 20,),
                 ],
               ),
             ),
@@ -238,14 +252,14 @@ Widget _readinessCard(double height,double width,BuildContext context,Checkin? c
     }
   }
   int total = yes + no + blank;
-  bool old = ci != null && DateTime.now().difference(ci.time) >= RoutingEngine.shiftLength;
+  bool old = ci != null && ServerClock.now().difference(ci.time) >= RoutingEngine.shiftLength;
   List<MapEntry<String, int>> blood = ci == null ? [] : ci.bloodUnits.entries.toList();
   blood.sort((a, b) => b.value.compareTo(a.value));
-  String gap = [if(missing.isNotEmpty) "No ${missing.first}", if(no > 1) "${no - 1} more missing", if(blank > 0) "$blank not said"].join(" · ");
+  String gap = [if(missing.isNotEmpty) trf("No {0}", [tr(missing.first)]), if(no > 1) trf("{0} more missing", [no - 1]), if(blank > 0) trf("{0} not said", [blank])].join(" · ");
   return Container(
     width: width,
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.circular(10),border: Border.all(color: const Color(0xFFE4E7EC))),
+    padding: const EdgeInsets.all(14),
+    decoration: const BoxDecoration(color: Colors.white,boxShadow: [BoxShadow(color: Color(0x142E3790),blurRadius: 20,offset: Offset(0, 6))]),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -256,8 +270,8 @@ Widget _readinessCard(double height,double width,BuildContext context,Checkin? c
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  SizedBox.expand(child: CircularProgressIndicator(value: total == 0 ? 0 : yes / total,strokeWidth: 7,color: const Color(0xFF15803D),backgroundColor: const Color(0xFFE8F5EC),strokeCap: StrokeCap.round,)),
-                  Text(total == 0 ? "--" : "$yes/$total",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1D2939),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
+                  SizedBox.expand(child: CircularProgressIndicator(value: total == 0 ? 0 : yes / total,strokeWidth: 7,color: const Color(0xFF2E3790),backgroundColor: const Color(0xFFECEFFD),strokeCap: StrokeCap.round,)),
+                  Text(total == 0 ? "--" : "$yes/$total",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
                 ],
               ),
             ),
@@ -268,45 +282,69 @@ Widget _readinessCard(double height,double width,BuildContext context,Checkin? c
                 children: [
                   Row(
                     children: [
-                      Flexible(child: Text("Ready tonight",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1D2939),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 17)),)),
+                      Flexible(child: Text(tr("Ready tonight"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 17)),)),
                       const SizedBox(width: 8,),
                       StatusPill(status: isFull ? "FULL" : (ci == null || old ? "UNCERTAIN" : "READY")),
                     ],
                   ),
                   const SizedBox(height: 3,),
-                  Text(ci == null ? "No check-in this shift: you get no referrals" : "Checked in ${DateFormat("HH:mm").format(ci.time)} by ${ci.by}${ci.source == "voice" ? " · voice" : ""}${old ? " · old" : ""}",style: TextStyle(fontFamily: Fonts.urbanist,color: ci == null || old ? const Color(0xFFB42318) : const Color(0xFF667085),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),),
-                  if(gap.isNotEmpty) Text(gap,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFFB42318),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),),
+                  Text(ci == null ? tr("No check-in this shift: you get no referrals") : "${trf("Checked in {0} by {1}", [DateFormat("HH:mm").format(ci.time), ci.by])}${ci.source == "voice" ? " · ${tr("voice")}" : ""}${old ? " · ${tr("old")}" : ""}",style: TextStyle(fontFamily: Fonts.urbanist,color: ci == null || old ? const Color(0xFFC73E3E) : const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),),
+                  if(gap.isNotEmpty) Text(tr(gap),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFFC73E3E),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),),
                 ],
               ),
             ),
           ],
         ),
-        if(ci != null) const SizedBox(height: 14,),
-        if(ci != null) Row(
-          children: [
-            _count(context, "${ci.nursesOnDuty}", "nurses"),
-            for(MapEntry<String, int> b in blood.take(3)) ...[
-              SizedBox(width: width*0.02,),
-              _count(context, "${b.value}", b.key),
-            ],
-          ],
-        ),
+        if(ci != null) const SizedBox(height: 12,),
+        if(ci != null) for(String g in Checklists.groups) _groupBar(context, g, ci),
+        if(ci != null) const SizedBox(height: 5,),
+        if(ci != null) _bloodStrip(context, blood, ci.nursesOnDuty),
       ],
     ),
   );
 }
 
-Widget _count(BuildContext context,String value,String label){
-  return Expanded(
-    child: Container(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(color: const Color(0xFFF5F7FA),borderRadius: BorderRadius.circular(8)),
-      child: Column(
-        children: [
-          Text(value,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1D2939),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 16)),),
-          Text(label,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF667085),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 12)),),
-        ],
-      ),
+// one checklist group: name, a bar of how much is ready, and the count
+Widget _groupBar(BuildContext context,String group,Checkin ci){
+  List<String> ids = Checklists.items.where((i) => i.group == group).map((i) => i.id).toList();
+  int total = ids.where((id) => ci.items.containsKey(id)).length;
+  int yes = ids.where((id) => ci.items[id] == true).length;
+  bool full = total > 0 && yes == total;
+  Color bar = full ? const Color(0xFF2E3790) : const Color(0xFFFF6B6B);
+  Color num = full ? const Color(0xFF2E3790) : const Color(0xFFC73E3E);
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 7),
+    child: Row(
+      children: [
+        SizedBox(width: 118,child: Text(tr(group),maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),)),
+        Expanded(
+          child: Container(
+            height: 6,
+            color: const Color(0xFFECEFFD),
+            alignment: Alignment.centerLeft,
+            child: FractionallySizedBox(widthFactor: total == 0 ? 0 : yes / total,child: Container(color: bar,)),
+          ),
+        ),
+        SizedBox(width: 40,child: Text("$yes/$total",textAlign: TextAlign.right,style: TextStyle(fontFamily: Fonts.urbanist,color: num,fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 12)),)),
+      ],
+    ),
+  );
+}
+
+Widget _bloodStrip(BuildContext context,List<MapEntry<String, int>> blood,int nurses){
+  return Container(
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 8),
+    color: const Color(0xFFF6F7FB),
+    child: Wrap(
+      spacing: 14,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(tr("Blood units"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 12)),),
+        for(MapEntry<String, int> b in blood.take(3)) Text("${b.key} ${b.value}",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
+        Text(trf("{0} nurses", [nurses]),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
+      ],
     ),
   );
 }
@@ -314,11 +352,11 @@ Widget _count(BuildContext context,String value,String label){
 Widget _fullRow(BuildContext context,bool isFull,VoidCallback onFull,VoidCallback onOpen){
   return Container(
     padding: const EdgeInsets.all(4),
-    decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.circular(10),border: Border.all(color: const Color(0xFFE4E7EC))),
+    color: Colors.white,
     child: Row(
       children: [
-        _segment(context, "Taking mothers", !isFull, const Color(0xFF15803D), const Color(0xFFE8F5EC), isFull ? onOpen : null),
-        _segment(context, "Full for 2 hours", isFull, const Color(0xFFB42318), const Color(0xFFFEECEB), isFull ? null : onFull),
+        _segment(context, "Taking mothers", !isFull, const Color(0xFF2E3790), const Color(0xFFECEFFD), isFull ? onOpen : null),
+        _segment(context, "Full for 2 hours", isFull, const Color(0xFFC73E3E), const Color(0xFFFFE9E9), isFull ? null : onFull),
       ],
     ),
   );
@@ -328,12 +366,12 @@ Widget _segment(BuildContext context,String label,bool selected,Color fg,Color b
   return Expanded(
     child: InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.zero,
       child: Container(
-        height: 48,
+        height: 44,
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: selected ? bg : Colors.transparent,borderRadius: BorderRadius.circular(8)),
-        child: Text(label,style: TextStyle(fontFamily: Fonts.urbanist,color: selected ? fg : const Color(0xFF667085),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
+        decoration: BoxDecoration(color: selected ? bg : Colors.transparent,borderRadius: BorderRadius.zero),
+        child: Text(tr(label),style: TextStyle(fontFamily: Fonts.urbanist,color: selected ? fg : const Color(0xFF6B7080),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
       ),
     ),
   );
@@ -342,8 +380,8 @@ Widget _segment(BuildContext context,String label,bool selected,Color fg,Color b
 Widget _confirmedTile(BuildContext context,ReferralCase c,DistrictData d,VoidCallback onTeam,VoidCallback onDischarge,void Function(String,String) onFeedback){
   return Container(
     margin: const EdgeInsets.only(bottom: 10),
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.circular(10),border: Border.all(color: const Color(0xFFE4E7EC))),
+    padding: const EdgeInsets.all(12),
+    color: Colors.white,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -355,8 +393,8 @@ Widget _confirmedTile(BuildContext context,ReferralCase c,DistrictData d,VoidCal
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text("${c.id} · ${c.emergency.label}",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1D2939),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
-                  Text("${c.patient.bloodGroup ?? "?"} · age ${c.patient.age ?? "?"}",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF667085),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),),
+                  Text("${c.id} · ${tr(c.emergency.label)}",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
+                  Text("${c.patient.bloodGroup ?? "?"} · ${trf("age {0}", [c.patient.age ?? "?"])}",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),),
                 ],
               ),
             ),
@@ -367,21 +405,21 @@ Widget _confirmedTile(BuildContext context,ReferralCase c,DistrictData d,VoidCal
         if(c.emergency.needsBlood) Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 10),
-          decoration: BoxDecoration(color: const Color(0xFFF5F7FA),borderRadius: BorderRadius.circular(8)),
-          child: Text("Blood bank holding 1 unit of ${c.patient.bloodGroup ?? "her group"}",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF475467),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),),
+          color: const Color(0xFFF6F7FB),
+          child: Text(trf("Blood bank holding 1 unit of {0}", [c.patient.bloodGroup ?? tr("her group")]),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),),
         ),
         if(c.status == CaseStatus.confirmed) const SizedBox(height: 12,),
-        if(c.status == CaseStatus.confirmed) BigButton(label: "Team at the door",color: const Color(0xFF15803D),onTap: onTeam,),
+        if(c.status == CaseStatus.confirmed) BigButton(label: "Team at the door",color: const Color(0xFFC73E3E),onTap: onTeam,),
         if(c.status == CaseStatus.closed) const SizedBox(height: 12,),
-        if(c.status == CaseStatus.closed) BigButton(label: "Discharged",color: const Color(0xFF15803D),onTap: onDischarge,),
+        if(c.status == CaseStatus.closed) BigButton(label: "Discharged",color: const Color(0xFF2E3790),onTap: onDischarge,),
         if(c.status == CaseStatus.discharged && c.feedback == null) const SizedBox(height: 10,),
-        if(c.status == CaseStatus.discharged && c.feedback == null) Text("Was the referral on time?",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF667085),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),),
+        if(c.status == CaseStatus.discharged && c.feedback == null) Text(tr("Was the referral on time?"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),),
         if(c.status == CaseStatus.discharged && c.feedback == null) const SizedBox(height: 6,),
         if(c.status == CaseStatus.discharged && c.feedback == null) Wrap(spacing: 6,runSpacing: 6,children: [
           for(String a in ["1 On time", "2 Should have come earlier", "3 Could have been managed at the PHC"]) _feedbackChip(context, a, () => onFeedback(c.id, a)),
         ],),
         if(c.feedback != null) const SizedBox(height: 8,),
-        if(c.feedback != null) Text("Feedback sent: ${c.feedback}",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF15803D),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),),
+        if(c.feedback != null) Text(trf("Feedback sent: {0}", [tr(c.feedback ?? "")]),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF2E3790),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),),
       ],
     ),
   );
@@ -390,11 +428,11 @@ Widget _confirmedTile(BuildContext context,ReferralCase c,DistrictData d,VoidCal
 Widget _feedbackChip(BuildContext context,String label,VoidCallback onTap){
   return InkWell(
     onTap: onTap,
-    borderRadius: BorderRadius.circular(8),
+    borderRadius: BorderRadius.zero,
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 9),
-      decoration: BoxDecoration(color: const Color(0xFFF5F7FA),borderRadius: BorderRadius.circular(8),border: Border.all(color: const Color(0xFFE4E7EC))),
-      child: Text(label,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1D2939),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),),
+      decoration: BoxDecoration(color: const Color(0xFFFFFFFF),borderRadius: BorderRadius.zero,border: Border.all(color: const Color(0xFFD9DCEA))),
+      child: Text(tr(label),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),),
     ),
   );
 }

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "303925846144",
+    "project_id": "hackathon-callfeature",
+    "storage_bucket": "hackathon-callfeature.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:303925846144:android:157f54cb388eb4c62d0665",
+        "android_client_info": {
+          "package_name": "org.matrikavach.matri_kavach"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAT2DTS0J1EN6JwS_r4BhbTqoOF2Mht7pg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:matri_kavach/Common/Widgets/BigButton.dart';
 import 'package:matri_kavach/Common/Widgets/PageFrame.dart';
 import 'package:matri_kavach/Helpers/Fonts.dart';
+import 'package:matri_kavach/Helpers/Lang.dart';
 import 'package:matri_kavach/Helpers/Responsive.dart';
 import 'package:matri_kavach/Referral/Domain/CaseEvent.dart';
 import 'package:matri_kavach/Referral/Domain/ReferralCase.dart';
@@ -25,21 +26,21 @@ class _TimelinePageState extends State<TimelinePage> {
     double height = MediaQuery.of(context).size.height;
     double width = MediaQuery.of(context).size.width;
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: const Color(0xFFFFFFFF),
       body: BlocBuilder<ReferralBloc, ReferralStates>(
         builder: (context, state) {
           if (state is LoadedReferralState && state.byId(widget.caseId) != null) {
             ReferralCase c = state.byId(widget.caseId)!;
             return PageFrame(
               title: "Timeline",
-              subtitle: "${c.id} · ${c.emergency.label}",
-              bottom: BigButton(label: "Copy timeline",color: const Color(0xFF15803D),outlined: true,icon: Icons.copy_rounded,onTap: () => _onExport(c),),
+              subtitle: "${c.id} · ${tr(c.emergency.label)}",
+              bottom: BigButton(label: "Copy timeline",color: const Color(0xFF2E3790),outlined: true,icon: Icons.copy_rounded,onTap: () => _onExport(c),),
               child: ListView(
                 padding: EdgeInsets.fromLTRB(width*0.04, height*0.022, width*0.04, height*0.02),
                 children: [
                   Container(
                     padding: const EdgeInsets.fromLTRB(14, 16, 14, 4),
-                    decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.circular(10)),
+                    decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.zero),
                     child: Column(
                       children: [
                         for(int i = 0; i < c.events.length; i++) _eventRow(context, c.events[i], c.sentAt, i == c.events.length - 1),
@@ -50,7 +51,7 @@ class _TimelinePageState extends State<TimelinePage> {
               ),
             );
           }
-          return const Center(child: Text("Failed to load timeline"));
+          return Center(child: Text(tr("Failed to load timeline")));
         },
       ),
     );
@@ -62,7 +63,7 @@ class _TimelinePageState extends State<TimelinePage> {
       text += "${DateFormat("HH:mm:ss").format(e.time)}  ${e.actor}: ${e.text}\n";
     }
     Clipboard.setData(ClipboardData(text: text));
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Timeline copied")));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr("Timeline copied"))));
   }
 }
 
@@ -72,9 +73,9 @@ Widget _eventRow(BuildContext context,CaseEvent e,DateTime? sentAt,bool isLast){
     int s = e.time.difference(sentAt).inSeconds;
     since = "+${s ~/ 60}:${(s % 60).toString().padLeft(2, "0")}";
   }
-  Color dot = const Color(0xFF15803D);
-  if(e.type == "CONFIRMED" || e.type == "CLOSED" || e.type == "READY_OK" || e.type == "TEAM_READY"){dot = const Color(0xFF15803D);}
-  if(e.type == "REROUTE" || e.type == "CALL" || e.type == "ESCALATED" || e.type == "DISTRICT" || e.type == "MISMATCH" || e.type == "TIMEOUT"){dot = const Color(0xFF15803D);}
+  Color dot = const Color(0xFF2E3790);
+  if(e.type == "CONFIRMED" || e.type == "CLOSED" || e.type == "READY_OK" || e.type == "TEAM_READY"){dot = const Color(0xFF2E3790);}
+  if(e.type == "REROUTE" || e.type == "CALL" || e.type == "ESCALATED" || e.type == "DISTRICT" || e.type == "MISMATCH" || e.type == "TIMEOUT"){dot = const Color(0xFF2E3790);}
   return IntrinsicHeight(
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,7 +86,7 @@ Widget _eventRow(BuildContext context,CaseEvent e,DateTime? sentAt,bool isLast){
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(DateFormat("HH:mm").format(e.time),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
-              if(since.isNotEmpty) Text(since,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF777777),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 10)),),
+              if(since.isNotEmpty) Text(tr(since),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF777777),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 10)),),
             ],
           ),
         ),
@@ -102,9 +103,9 @@ Widget _eventRow(BuildContext context,CaseEvent e,DateTime? sentAt,bool isLast){
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(e.actor,style: TextStyle(fontFamily: Fonts.urbanist,color: dot,fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 11)),),
+                Text(tr(e.actor),style: TextStyle(fontFamily: Fonts.urbanist,color: dot,fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 11)),),
                 const SizedBox(height: 2,),
-                Text(e.text,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13),height: 1.4),),
+                Text(tr(e.text),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13),height: 1.4),),
               ],
             ),
           ),

@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MatriKavach.Api", "MatriKavach.Api\MatriKavach.Api.csproj", "{89967871-D9C4-4079-9F48-1D3F1B9C65D7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MatriKavach.Api.Tests", "MatriKavach.Api.Tests\MatriKavach.Api.Tests.csproj", "{091D3C9E-6920-4C6C-950D-45A6CF879DA8}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{89967871-D9C4-4079-9F48-1D3F1B9C65D7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{89967871-D9C4-4079-9F48-1D3F1B9C65D7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{89967871-D9C4-4079-9F48-1D3F1B9C65D7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{89967871-D9C4-4079-9F48-1D3F1B9C65D7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{091D3C9E-6920-4C6C-950D-45A6CF879DA8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{091D3C9E-6920-4C6C-950D-45A6CF879DA8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{091D3C9E-6920-4C6C-950D-45A6CF879DA8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{091D3C9E-6920-4C6C-950D-45A6CF879DA8}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

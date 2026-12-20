@@ -1,3 +1,4 @@
+import 'package:matri_kavach/Helpers/ServerClock.dart';
 import 'package:matri_kavach/Referral/Domain/Checklists.dart';
 
 class Checkin{
@@ -24,5 +25,17 @@ class Checkin{
       (json["bloodUnits"] as Map<String, dynamic>).forEach((k, v){ units[k] = v as int; });
     }
     return Checkin(facilityId: facilityId,items: items,nursesOnDuty: json["nursesOnDuty"] ?? 0,bloodUnits: units,time: time,by: by,source: "seed");
+  }
+
+  factory Checkin.fromApi(Map<String, dynamic> json){
+    Map<String, bool?> items = {};
+    (json["items"] as Map<String, dynamic>).forEach((k, v){ items[k] = v as bool?; });
+    Map<String, int> units = {};
+    (json["bloodUnits"] as Map<String, dynamic>).forEach((k, v){ units[k] = v as int; });
+    return Checkin(facilityId: json["facilityId"],items: items,nursesOnDuty: json["nursesOnDuty"],bloodUnits: units,time: ServerClock.parse(json["time"]),by: json["by"],source: json["source"]);
+  }
+
+  Map<String, dynamic> toJson(){
+    return {"facilityId": facilityId,"items": items,"nursesOnDuty": nursesOnDuty,"bloodUnits": bloodUnits,"by": by,"source": source};
   }
 }

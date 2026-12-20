@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:matri_kavach/Helpers/Fonts.dart';
+import 'package:matri_kavach/Helpers/Lang.dart';
+import 'package:matri_kavach/Language/Presentation/Widgets/LangSwitch.dart';
 import 'package:matri_kavach/Helpers/Responsive.dart';
 
-// Light grey page with a title row on top, used by every screen.
+// White page with a back arrow and title on top, used by every screen.
 // background is painted behind everything (see PaintedBackground). largeTitle puts the title under the buttons.
 class PageFrame extends StatelessWidget {
   final String title;
@@ -16,7 +18,9 @@ class PageFrame extends StatelessWidget {
   final Color color;
   final Widget child;
   final Widget? bottom;
-  const PageFrame({super.key,required this.title,this.subtitle,this.kicker,this.showBack = true,this.showSwitch = true,this.largeTitle = false,this.background,this.color = const Color(0xFFF5F7FA),required this.child,this.bottom});
+  final String? topNote;
+  final VoidCallback? onLogout;
+  const PageFrame({super.key,this.topNote,this.onLogout,required this.title,this.subtitle,this.kicker,this.showBack = true,this.showSwitch = true,this.largeTitle = false,this.background,this.color = const Color(0xFFFFFFFF),required this.child,this.bottom});
 
   @override
   Widget build(BuildContext context) {
@@ -31,25 +35,28 @@ class PageFrame extends StatelessWidget {
             child: Column(
               children: [
                 Padding(
-                  padding: EdgeInsets.fromLTRB(width*0.04, 12, width*0.04, 4),
+                  padding: EdgeInsets.fromLTRB(width*0.05, 12, width*0.05, 4),
                   child: Row(
                     children: [
-                      if(showBack) _squareButton("assets/svg/ic_back.svg", () => Navigator.pop(context)),
-                      if(showBack) const SizedBox(width: 12,),
-                      Expanded(child: largeTitle ? const SizedBox(height: 40,) : _titleBlock(context, title, subtitle, null, 21)),
-                      if(showSwitch) const SizedBox(width: 12,),
-                      if(showSwitch) _squareButton("assets/svg/ic_switch.svg", () => Navigator.popUntil(context, (r) => r.isFirst)),
+                      if(onLogout != null) _iconButton("assets/svg/ic_logout.svg", onLogout!),
+                      if(showBack && onLogout == null) _iconButton("assets/svg/ic_back.svg", () => Navigator.pop(context)),
+                      if(showBack || onLogout != null) const SizedBox(width: 12,),
+                      Expanded(child: largeTitle ? (topNote == null ? const SizedBox(height: 34,) : Text(tr(topNote!),textAlign: TextAlign.right,maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),)) : _titleBlock(context, title, subtitle, null, 21)),
+                      if(showSwitch && onLogout == null) const SizedBox(width: 12,),
+                      if(showSwitch && onLogout == null) _iconButton("assets/svg/ic_switch.svg", () => Navigator.popUntil(context, (r) => r.isFirst)),
+                      const SizedBox(width: 10,),
+                      const LangSwitch(),
                     ],
                   ),
                 ),
-                if(largeTitle) Padding(
-                  padding: EdgeInsets.fromLTRB(width*0.04, 10, width*0.04, 0),
-                  child: _titleBlock(context, title, subtitle, kicker, 26),
+                if(largeTitle && title.isNotEmpty) Padding(
+                  padding: EdgeInsets.fromLTRB(width*0.05, 10, width*0.05, 0),
+                  child: _titleBlock(context, title, subtitle, kicker, 32),
                 ),
                 Expanded(child: child),
                 if(bottom != null) Container(
-                  padding: EdgeInsets.fromLTRB(width*0.04, 12, width*0.04, 12 + MediaQuery.of(context).padding.bottom),
-                  decoration: const BoxDecoration(color: Colors.white,border: Border(top: BorderSide(color: Color(0xFFE4E7EC)))),
+                  padding: EdgeInsets.fromLTRB(width*0.05, 14, width*0.05, 14 + MediaQuery.of(context).padding.bottom),
+                  decoration: const BoxDecoration(color: Colors.white,border: Border(top: BorderSide(color: Color(0xFFE3E6F0)))),
                   child: bottom,
                 ),
               ],
@@ -65,24 +72,21 @@ Widget _titleBlock(BuildContext context,String title,String? subtitle,String? ki
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      if(kicker != null) Text(kicker,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF475467),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),),
+      if(kicker != null) Text(tr(kicker),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 14)),),
       if(kicker != null) const SizedBox(height: 2,),
-      Text(title,maxLines: 2,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1D2939),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, size),height: 1.15),),
-      if(subtitle != null) const SizedBox(height: 3,),
-      if(subtitle != null) Text(subtitle,maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF475467),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),),
+      Text(tr(title),maxLines: 2,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, size),height: 1.12,letterSpacing: -0.5),),
+      if(subtitle != null) const SizedBox(height: 4,),
+      if(subtitle != null) Text(tr(subtitle),maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 14)),),
     ],
   );
 }
 
-Widget _squareButton(String svg,VoidCallback onTap){
+Widget _iconButton(String svg,VoidCallback onTap){
   return InkWell(
     onTap: onTap,
-    borderRadius: BorderRadius.circular(8),
-    child: Container(
-      height: 40,width: 40,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.circular(8),border: Border.all(color: const Color(0xFFCDEBD6))),
-      child: SvgPicture.asset(svg,height: 18,),
+    child: SizedBox(
+      height: 34,width: 34,
+      child: Center(child: SvgPicture.asset(svg,height: 22,)),
     ),
   );
 }

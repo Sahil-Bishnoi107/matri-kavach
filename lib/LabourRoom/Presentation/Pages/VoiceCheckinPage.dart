@@ -3,6 +3,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:matri_kavach/Common/Widgets/BigButton.dart';
 import 'package:matri_kavach/Common/Widgets/PageFrame.dart';
 import 'package:matri_kavach/Helpers/Fonts.dart';
+import 'package:matri_kavach/Helpers/Lang.dart';
 import 'package:matri_kavach/Helpers/Responsive.dart';
 import 'package:matri_kavach/LabourRoom/Domain/CheckinExtractor.dart';
 import 'package:matri_kavach/LabourRoom/Domain/VoiceResult.dart';
@@ -49,19 +50,19 @@ class _VoiceCheckinPageState extends State<VoiceCheckinPage> {
     double height = MediaQuery.of(context).size.height;
     double width = MediaQuery.of(context).size.width;
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: const Color(0xFFFFFFFF),
       body: PageFrame(
         title: "Voice check-in",
         subtitle: "Speak the shift note, then check the list",
         bottom: draft == null ? null : Column(
           children: [
-            BigButton(label: "Confirm",color: const Color(0xFF15803D),icon: Icons.check_circle_rounded,onTap: _onConfirm,),
+            BigButton(label: "Confirm",color: const Color(0xFF2E3790),icon: Icons.check_circle_rounded,onTap: _onConfirm,),
             const SizedBox(height: 8,),
             Row(
               children: [
                 Expanded(child: BigButton(label: "Edit",color: const Color(0xFF333333),outlined: true,onTap: _onEdit,)),
                 const SizedBox(width: 10,),
-                Expanded(child: BigButton(label: "Re-record",color: const Color(0xFF15803D),outlined: true,onTap: _onRerecord,)),
+                Expanded(child: BigButton(label: "Re-record",color: const Color(0xFF2E3790),outlined: true,onTap: _onRerecord,)),
               ],
             ),
           ],
@@ -76,8 +77,8 @@ class _VoiceCheckinPageState extends State<VoiceCheckinPage> {
                     if(draft == null) SizedBox(height: height*0.03,),
                     if(draft == null) Center(child: _micButton(height, context, listening, _onMic)),
                     if(draft == null) SizedBox(height: height*0.015,),
-                    if(draft == null) Center(child: Text(listening ? "Listening... speak for up to 30 seconds" : (sttReady ? "Tap the mic and speak the shift note" : "Speech not available here: type the note below"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF777777),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),)),
-                    if(error != null) Padding(padding: const EdgeInsets.only(top: 6),child: Text(error!,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF15803D),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),)),
+                    if(draft == null) Center(child: Text(listening ? tr("Listening... speak for up to 30 seconds") : (sttReady ? tr("Tap the mic and speak the shift note") : tr("Speech not available here: type the note below")),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF777777),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),)),
+                    if(error != null) Padding(padding: const EdgeInsets.only(top: 6),child: Text(tr(error!),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF2E3790),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),)),
                     SizedBox(height: height*0.02,),
                     _transcriptBox(context, transcript),
                     if(draft == null) SizedBox(height: height*0.015,),
@@ -205,7 +206,7 @@ class _VoiceCheckinPageState extends State<VoiceCheckinPage> {
 Widget _languageRow(BuildContext context,String locale,void Function(String) onLocale){
   return Row(
     children: [
-      Text("Language",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF777777),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),),
+      Text(tr("Language"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF777777),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),),
       const Spacer(),
       _langChip(context, "हिंदी / Hinglish", locale == "hi_IN", () => onLocale("hi_IN")),
       const SizedBox(width: 8,),
@@ -217,11 +218,11 @@ Widget _languageRow(BuildContext context,String locale,void Function(String) onL
 Widget _langChip(BuildContext context,String label,bool selected,VoidCallback onTap){
   return InkWell(
     onTap: onTap,
-    borderRadius: BorderRadius.circular(8),
+    borderRadius: BorderRadius.zero,
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 7),
-      decoration: BoxDecoration(color: selected ? const Color(0xFF15803D) : Colors.white,borderRadius: BorderRadius.circular(8),border: Border.all(color: selected ? const Color(0xFF15803D) : const Color(0xFFF0F1F4))),
-      child: Text(label,style: TextStyle(color: selected ? Colors.white : const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 12)),),
+      decoration: BoxDecoration(color: selected ? const Color(0xFF2E3790) : Colors.white,borderRadius: BorderRadius.zero,border: Border.all(color: selected ? const Color(0xFF2E3790) : const Color(0xFFE3E6F0))),
+      child: Text(tr(label),style: TextStyle(color: selected ? Colors.white : const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 12)),),
     ),
   );
 }
@@ -234,9 +235,9 @@ Widget _micButton(double height,BuildContext context,bool listening,VoidCallback
       duration: const Duration(milliseconds: 300),
       height: height*0.15,width: height*0.15,
       decoration: BoxDecoration(
-        color: listening ? const Color(0xFF15803D) : const Color(0xFF15803D),
+        color: listening ? const Color(0xFF2E3790) : const Color(0xFF2E3790),
         shape: BoxShape.circle,
-        boxShadow: [BoxShadow(color: (listening ? const Color(0xFF15803D) : const Color(0xFF15803D)).withValues(alpha: 0.35),blurRadius: listening ? 40 : 20,spreadRadius: listening ? 10 : 2)],
+        boxShadow: [BoxShadow(color: (listening ? const Color(0xFF2E3790) : const Color(0xFF2E3790)).withValues(alpha: 0.35),blurRadius: listening ? 40 : 20,spreadRadius: listening ? 10 : 2)],
       ),
       child: Icon(listening ? Icons.stop_rounded : Icons.mic_rounded,color: Colors.white,size: Responsive.icon(context, 48),),
     ),
@@ -247,11 +248,11 @@ Widget _transcriptBox(BuildContext context,String transcript){
   return Container(
     width: double.infinity,
     padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.circular(10)),
+    decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.zero),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text("What we heard",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
+        Text(tr("What we heard"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
         const SizedBox(height: 6,),
         Text(transcript.isEmpty ? "..." : "\"$transcript\"",style: TextStyle(color: const Color(0xFF333333),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 14),height: 1.4),),
       ],
@@ -266,12 +267,12 @@ Widget _typeBox(BuildContext context,TextEditingController controller,VoidCallba
     onSubmitted: (_) => onDone(),
     style: TextStyle(color: const Color(0xFF333333),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),
     decoration: InputDecoration(
-      hintText: "Or type the note here",
+      hintText: tr("Or type the note here"),
       hintStyle: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFFB0B4BA),fontSize: Responsive.font(context, 13)),
       filled: true,fillColor: Colors.white,isDense: true,
-      suffixIcon: IconButton(onPressed: onDone,icon: const Icon(Icons.arrow_forward_rounded,color: Color(0xFF15803D))),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8),borderSide: const BorderSide(color: Color(0xFFF0F1F4))),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8),borderSide: const BorderSide(color: Color(0xFF15803D),width: 1.5)),
+      suffixIcon: IconButton(onPressed: onDone,icon: const Icon(Icons.arrow_forward_rounded,color: Color(0xFF2E3790))),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.zero,borderSide: const BorderSide(color: Color(0xFFE3E6F0))),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.zero,borderSide: const BorderSide(color: Color(0xFF2E3790),width: 1.5)),
     ),
   );
 }
@@ -281,13 +282,13 @@ Widget _aiChip(BuildContext context){
     children: [
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 5),
-        decoration: BoxDecoration(color: const Color(0xFFE8F5EC),borderRadius: BorderRadius.circular(8)),
+        decoration: BoxDecoration(color: const Color(0xFFECEFFD),borderRadius: BorderRadius.zero),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.offline_bolt_rounded,color: const Color(0xFF15803D),size: Responsive.icon(context, 14),),
+            Icon(Icons.offline_bolt_rounded,color: const Color(0xFF2E3790),size: Responsive.icon(context, 14),),
             const SizedBox(width: 4,),
-            Text("Read on this phone · works offline",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF15803D),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 11)),),
+            Text(tr("Read on this phone · works offline"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 11)),),
           ],
         ),
       ),
@@ -297,12 +298,12 @@ Widget _aiChip(BuildContext context){
 
 Widget _readback(BuildContext context,CheckinDraft d,Map<String, bool?> current){
   return Container(
-    decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.circular(10)),
+    decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.zero),
     child: Column(
       children: [
         for(ChecklistItem it in Checklists.items) _readbackRow(context, it, d.items[it.id], d.items[it.id] != null && d.items[it.id] != current[it.id]),
         if(d.nursesOnDuty != null) _extraRow(context, "Nurses on duty", "${d.nursesOnDuty}"),
-        for(MapEntry<String, int> e in d.bloodUnits.entries) _extraRow(context, "Blood ${e.key}", "${e.value} units"),
+        for(MapEntry<String, int> e in d.bloodUnits.entries) _extraRow(context, trf("Blood {0}", [e.key]), trf("{0} units", [e.value])),
       ],
     ),
   );
@@ -310,15 +311,15 @@ Widget _readback(BuildContext context,CheckinDraft d,Map<String, bool?> current)
 
 Widget _readbackRow(BuildContext context,ChecklistItem it,bool? v,bool changed){
   String label = v == null ? "Not said" : (v ? "Yes" : "No");
-  Color c = v == null ? const Color(0xFFB0B4BA) : (v ? const Color(0xFF15803D) : const Color(0xFFDC2626));
+  Color c = v == null ? const Color(0xFFB0B4BA) : (v ? const Color(0xFF2E3790) : const Color(0xFFC73E3E));
   return Container(
     padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 8),
-    decoration: BoxDecoration(color: changed ? const Color(0xFFE8F5EC) : Colors.transparent,border: const Border(bottom: BorderSide(color: Color(0xFFF5F7FA)))),
+    decoration: BoxDecoration(color: changed ? const Color(0xFFECEFFD) : Colors.transparent,border: const Border(bottom: BorderSide(color: Color(0xFFFFFFFF)))),
     child: Row(
       children: [
-        Expanded(child: Text(it.short[0].toUpperCase() + it.short.substring(1),style: TextStyle(fontFamily: Fonts.urbanist,color: v == null ? const Color(0xFF777777) : const Color(0xFF333333),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),)),
-        if(changed) Padding(padding: const EdgeInsets.only(right: 8),child: Text("changed",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF14532D),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 10)),)),
-        Text(label,style: TextStyle(fontFamily: Fonts.urbanist,color: c,fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
+        Expanded(child: Text(trCap(it.short),style: TextStyle(fontFamily: Fonts.urbanist,color: v == null ? const Color(0xFF777777) : const Color(0xFF333333),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),)),
+        if(changed) Padding(padding: const EdgeInsets.only(right: 8),child: Text(tr("changed"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 10)),)),
+        Text(tr(label),style: TextStyle(fontFamily: Fonts.urbanist,color: c,fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
       ],
     ),
   );
@@ -327,11 +328,11 @@ Widget _readbackRow(BuildContext context,ChecklistItem it,bool? v,bool changed){
 Widget _extraRow(BuildContext context,String label,String value){
   return Container(
     padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 8),
-    decoration: const BoxDecoration(color: Color(0xFFE8F5EC),border: Border(bottom: BorderSide(color: Color(0xFFF5F7FA)))),
+    decoration: const BoxDecoration(color: Color(0xFFECEFFD),border: Border(bottom: BorderSide(color: Color(0xFFFFFFFF)))),
     child: Row(
       children: [
-        Expanded(child: Text(label,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),)),
-        Text(value,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
+        Expanded(child: Text(tr(label),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),)),
+        Text(tr(value),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
       ],
     ),
   );

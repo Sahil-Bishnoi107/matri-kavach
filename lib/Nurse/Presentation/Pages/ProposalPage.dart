@@ -3,13 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:matri_kavach/Common/Widgets/BigButton.dart';
 import 'package:matri_kavach/Common/Widgets/PageFrame.dart';
-import 'package:matri_kavach/Common/Widgets/PaintedBackground.dart';
-import 'package:matri_kavach/Common/Widgets/StatusPill.dart';
+import 'package:matri_kavach/Referral/Domain/Checklists.dart';
 import 'package:matri_kavach/District/Presentation/Bloc/DistrictBloc.dart';
 import 'package:matri_kavach/District/Presentation/Bloc/DistrictStates.dart';
 import 'package:matri_kavach/Helpers/Fonts.dart';
+import 'package:matri_kavach/Helpers/Lang.dart';
 import 'package:matri_kavach/Helpers/Responsive.dart';
 import 'package:matri_kavach/Nurse/Presentation/Pages/CaseStatusPage.dart';
+import 'package:matri_kavach/Nurse/Presentation/Widgets/CancelReferralLink.dart';
 import 'package:matri_kavach/Nurse/Presentation/Widgets/RouteMap.dart';
 import 'package:matri_kavach/Referral/Domain/ReferralCase.dart';
 import 'package:matri_kavach/Referral/Domain/RoutingEngine.dart';
@@ -26,6 +27,8 @@ class ProposalPage extends StatefulWidget {
 }
 
 class _ProposalPageState extends State<ProposalPage> {
+  bool whyOpen = false;
+
   @override
   Widget build(BuildContext context) {
     double height = MediaQuery.of(context).size.height;
@@ -33,53 +36,66 @@ class _ProposalPageState extends State<ProposalPage> {
     DistrictStates dState = BlocProvider.of<DistrictBloc>(context).state;
     String phc = dState is LoadedDistrictState ? dState.district.phc.name : "PHC";
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: const Color(0xFFFFFFFF),
       body: BlocBuilder<ReferralBloc, ReferralStates>(
         builder: (context, state) {
           if (state is LoadedReferralState && state.byId(widget.caseId) != null) {
             ReferralCase c = state.byId(widget.caseId)!;
             Proposal p = c.proposal!;
             return PageFrame(
-              title: "Proposed hospital",
-              subtitle: "${c.id} · ${c.emergency.label} · ${c.patient.bloodGroup ?? "blood group unknown"}",
-              background: const PaintedBackground(kind: "contours",bandHeight: 130,),
+              title: "",
+              largeTitle: true,
+              topNote: "${c.id} · ${tr(c.emergency.label)} · ${c.patient.bloodGroup ?? tr("blood group unknown")}",
               bottom: Row(
                 children: [
-                  Expanded(flex: 2,child: BigButton(label: "Change",color: const Color(0xFF1D2939),outlined: true,onTap: p.proposed == null ? null : _onChange,)),
+                  Expanded(flex: 2,child: BigButton(label: "Change",color: const Color(0xFF2E3790),outlined: true,onTap: p.proposed == null ? null : _onChange,)),
                   SizedBox(width: width*0.03,),
-                  Expanded(flex: 3,child: BigButton(label: "Send referral",color: const Color(0xFF15803D),svg: "assets/svg/ic_send.svg",onTap: p.proposed == null && p.fallback == null ? null : _onSend,)),
+                  Expanded(flex: 3,child: BigButton(label: "Send referral",color: const Color(0xFFC73E3E),trailingSvg: "assets/svg/ic_arrow_white.svg",onTap: p.proposed == null && p.fallback == null ? null : _onSend,)),
                 ],
               ),
               child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: width*0.04),
+                padding: EdgeInsets.symmetric(horizontal: width*0.05),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(height: height*0.02,),
+                    SizedBox(height: height*0.012,),
                     if(p.proposed != null) _proposedCard(height, width, context, p.proposed!, c, phc),
                     if(p.proposed == null && p.fallback != null) _fallbackCard(width, context, p.fallback!),
-                    if(p.backup != null) SizedBox(height: height*0.012,),
-                    if(p.backup != null) _smallHospital(context, "Backup, asked at the same time", p.backup!),
-                    SizedBox(height: height*0.022,),
-                    if(p.skipped.isNotEmpty) Text("Skipped, and why",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1D2939),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
-                    if(p.skipped.isNotEmpty) SizedBox(height: height*0.008,),
+                    if(p.proposed != null) SizedBox(height: height*0.033,),
+                    if(p.proposed != null) _whyHeader(context, c.emergency.requires.length, whyOpen, _onToggleWhy),
+                    if(p.proposed != null && whyOpen) _whyGrid(width, context, c.emergency.requires),
+                    SizedBox(height: height*0.033,),
+                    if(p.backup != null || p.skipped.isNotEmpty) _sectionLabel(context, "ALSO ASKED"),
+                    if(p.backup != null) _smallHospital(context, "Backup · asked at the same time", p.backup!),
                     for(FacilityStatus s in p.skipped) _skippedRow(context, s, c.patient.bloodGroup),
-                    SizedBox(height: height*0.012,),
-                    _rulesNote(context),
                     SizedBox(height: height*0.02,),
+                    _rulesNote(context),
+                    SizedBox(height: height*0.01,),
+                    CancelReferralLink(sent: false,onConfirm: _onCancel,),
+                    SizedBox(height: height*0.01,),
                   ],
                 ),
               ),
             );
           }
-          return const Center(child: CircularProgressIndicator(color: Color(0xFF15803D)));
+          return const Center(child: CircularProgressIndicator(color: Color(0xFF2E3790)));
         },
       ),
     );
   }
 
+  void _onToggleWhy(){
+    setState(() {whyOpen = !whyOpen;});
+  }
+
   void _onChange(){
     BlocProvider.of<ReferralBloc>(context).add(ChangeProposalEvent(caseId: widget.caseId));
+  }
+
+  // not sent yet, so nobody was asked: drop it and go back home
+  void _onCancel(){
+    BlocProvider.of<ReferralBloc>(context).add(CancelCaseEvent(caseId: widget.caseId));
+    Navigator.pop(context);
   }
 
   void _onSend(){
@@ -89,81 +105,114 @@ class _ProposalPageState extends State<ProposalPage> {
 }
 
 Widget _proposedCard(double height,double width,BuildContext context,FacilityStatus s,ReferralCase c,String phc){
-  String check = s.checkin == null ? "No check-in this shift." : "Checked in ${DateFormat("HH:mm").format(s.checkin!.time)} by ${s.checkin!.by}.";
+  String check = s.checkin == null ? tr("No check-in this shift") : trf("Ready for her · checked in {0} by {1}", [DateFormat("HH:mm").format(s.checkin!.time), s.checkin!.by]);
   int units = c.patient.bloodGroup == null || s.checkin == null ? 0 : (s.checkin!.bloodUnits[c.patient.bloodGroup] ?? 0);
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(tr("Best match tonight"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 14)),),
+      Text(tr(s.facility.name),maxLines: 2,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 34),height: 1.12,letterSpacing: -0.6),),
+      const SizedBox(height: 6,),
+      Row(
+        children: [
+          Container(height: 10,width: 10,color: const Color(0xFF16A34A),),
+          const SizedBox(width: 8,),
+          Expanded(child: Text(tr(check),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF15803D),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 14)),)),
+        ],
+      ),
+      SizedBox(height: height*0.035,),
+      Row(
+        children: [
+          _metric(context, "${s.eta}", " min", "by ambulance", false),
+          _metric(context, s.facility.km.toStringAsFixed(0), " km", trf("from {0}", [phc]), true),
+          _metric(context, units > 0 ? "$units" : (c.patient.bloodGroup ?? "?"), "", units > 0 ? trf("{0} units in stock", [c.patient.bloodGroup]) : "blood group", true),
+        ],
+      ),
+      SizedBox(height: height*0.03,),
+      RouteMap(from: phc,eta: s.eta,),
+      const SizedBox(height: 10,),
+      Text(tr("Not yet confirmed for this case. The hospital must say yes."),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13),height: 1.4),),
+    ],
+  );
+}
+
+Widget _metric(BuildContext context,String value,String unit,String label,bool divider){
+  return Expanded(
+    child: Container(
+      padding: EdgeInsets.only(left: divider ? 14 : 0),
+      decoration: BoxDecoration(border: divider ? const Border(left: BorderSide(color: Color(0xFFE3E6F0))) : null),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text.rich(TextSpan(children: [
+            TextSpan(text: value,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 30),letterSpacing: -0.5),),
+            TextSpan(text: unit,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 14)),),
+          ])),
+          Text(tr(label),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),),
+        ],
+      ),
+    ),
+  );
+}
+Widget _fallbackCard(double width,BuildContext context,FacilityStatus s){
   return Container(
     width: width,
-    decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.circular(10),border: Border.all(color: const Color(0xFFE4E7EC))),
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(color: const Color(0xFFFFE9E9),borderRadius: BorderRadius.zero,border: Border.all(color: const Color(0xFFF5C2C2))),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ClipRRect(borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),child: RouteMap(from: phc,eta: s.eta,)),
-        Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(s.facility.name,maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1D2939),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 20)),),
-                        Text("Nearest hospital ready for ${c.emergency.label.toLowerCase()}",maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF667085),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8,),
-                  StatusPill(status: s.status),
-                ],
-              ),
-              const SizedBox(height: 12,),
-              Row(
-                children: [
-                  _metric(context, "${s.eta}", "min away"),
-                  SizedBox(width: width*0.02,),
-                  _metric(context, s.facility.km.toStringAsFixed(0), "km"),
-                  SizedBox(width: width*0.02,),
-                  _metric(context, units > 0 ? "$units" : (c.patient.bloodGroup ?? "?"), units > 0 ? "${c.patient.bloodGroup} units" : "blood group"),
-                ],
-              ),
-              const SizedBox(height: 12,),
-              Text("$check Not yet confirmed for this case.",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF475467),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13),height: 1.4),),
-            ],
-          ),
-        ),
+        Text(tr("Nobody is ready tonight"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFFC73E3E),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 18)),),
+        const SizedBox(height: 6,),
+        Text(trf("Fallback: {0} (medical college), {1} min. It must say yes too. Sending also alerts the district officer with the case ID only.", [s.facility.name, s.eta]),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFFC73E3E),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13),height: 1.4),),
       ],
     ),
   );
 }
 
-Widget _metric(BuildContext context,String value,String label){
-  return Expanded(
+Widget _sectionLabel(BuildContext context,String title){
+  return Container(
+    width: double.infinity,
+    padding: const EdgeInsets.only(bottom: 12),
+    decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFE3E6F0)))),
+    child: Text(tr(title),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 12),letterSpacing: 1.2),),
+  );
+}
+
+Widget _whyHeader(BuildContext context,int needs,bool open,VoidCallback onTap){
+  return InkWell(
+    onTap: onTap,
     child: Container(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: BoxDecoration(color: const Color(0xFFF5F7FA),borderRadius: BorderRadius.circular(8)),
-      child: Column(
+      padding: const EdgeInsets.only(bottom: 12),
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFE3E6F0)))),
+      child: Row(
         children: [
-          Text(value,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1D2939),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 18)),),
-          Text(label,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF667085),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 12)),),
+          Expanded(child: Text(tr("WHY THIS HOSPITAL"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 12),letterSpacing: 1.2),)),
+          Text(trf("All {0} needs ready", [needs]),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF15803D),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
+          const SizedBox(width: 8,),
+          Icon(open ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,color: const Color(0xFF6B7080),size: Responsive.icon(context, 18),),
         ],
       ),
     ),
   );
 }
 
-Widget _fallbackCard(double width,BuildContext context,FacilityStatus s){
-  return Container(
-    width: width,
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(color: const Color(0xFFFEF3F2),borderRadius: BorderRadius.circular(10),border: Border.all(color: const Color(0xFFFECDCA))),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+Widget _whyGrid(double width,BuildContext context,List<String> needs){
+  return Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Wrap(
+      spacing: 12,
       children: [
-        Text("Nobody is ready tonight",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFFB42318),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 18)),),
-        const SizedBox(height: 6,),
-        Text("Fallback: ${s.facility.name} (medical college), ${s.eta} min. It must say yes too. Sending also alerts the district officer with the case ID only.",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF912018),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13),height: 1.4),),
+        for(String id in needs) SizedBox(
+          width: (width*0.9 - 12) / 2,height: 34,
+          child: Row(
+            children: [
+              Container(height: 16,width: 16,color: const Color(0xFF15803D),child: const Icon(Icons.check_rounded,color: Colors.white,size: 13,),),
+              const SizedBox(width: 8,),
+              Expanded(child: Text(tr(Checklists.item(id).short),maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 14)),)),
+            ],
+          ),
+        ),
       ],
     ),
   );
@@ -171,20 +220,21 @@ Widget _fallbackCard(double width,BuildContext context,FacilityStatus s){
 
 Widget _smallHospital(BuildContext context,String label,FacilityStatus s){
   return Container(
-    padding: const EdgeInsets.symmetric(horizontal: 14,vertical: 12),
-    decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.circular(10),border: Border.all(color: const Color(0xFFE4E7EC))),
+    height: 58,
+    decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFEDEFF5)))),
     child: Row(
       children: [
         Expanded(
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF667085),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),),
-              Text(s.facility.name,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1D2939),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
+              Text(tr(s.facility.name),maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 16)),),
+              Text(tr(label),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),),
             ],
           ),
         ),
-        Text("${s.eta} min · ${s.facility.km.toStringAsFixed(0)} km",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF475467),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),),
+        Text(trf("{0} min", [s.eta]),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
       ],
     ),
   );
@@ -192,27 +242,27 @@ Widget _smallHospital(BuildContext context,String label,FacilityStatus s){
 
 Widget _skippedRow(BuildContext context,FacilityStatus s,String? bloodGroup){
   return Container(
-    margin: const EdgeInsets.only(bottom: 8),
-    padding: const EdgeInsets.symmetric(horizontal: 14,vertical: 12),
-    decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.circular(10),border: Border.all(color: const Color(0xFFE4E7EC))),
+    padding: const EdgeInsets.symmetric(vertical: 10),
+    constraints: const BoxConstraints(minHeight: 58),
+    decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFEDEFF5)))),
     child: Row(
       children: [
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text("${s.facility.name} · ${s.eta} min",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1D2939),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
-              Text(s.reason(bloodGroup),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFFB42318),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),),
+              Text(tr(s.facility.name),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 16)),),
+              Text("${tr("Skipped")} · ${s.reason(bloodGroup)}",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFFC73E3E),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),),
             ],
           ),
         ),
         const SizedBox(width: 8,),
-        StatusPill(status: s.status),
+        Text(trf("{0} min", [s.eta]),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF9096AD),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
       ],
     ),
   );
 }
 
 Widget _rulesNote(BuildContext context){
-  return Text("Chosen by fixed rules from the doctor-signed checklist. No AI picks the hospital. Every choice is logged.",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF667085),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 12),height: 1.4),);
+  return Text(tr("Chosen by fixed rules from the doctor-signed checklist. No AI picks the hospital. Every choice is logged."),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 12),height: 1.4),);
 }

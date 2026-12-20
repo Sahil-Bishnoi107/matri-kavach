@@ -30,9 +30,9 @@ class HospitalReplyEvent extends ReferralEvents{
 
 class TickEvent extends ReferralEvents{}
 
-class SkipWaitEvent extends ReferralEvents{
+class CancelCaseEvent extends ReferralEvents{
   String caseId;
-  SkipWaitEvent({required this.caseId});
+  CancelCaseEvent({required this.caseId});
 }
 
 class TeamReadyEvent extends ReferralEvents{

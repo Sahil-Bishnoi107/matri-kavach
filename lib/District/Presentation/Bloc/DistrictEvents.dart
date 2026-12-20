@@ -4,6 +4,8 @@ class DistrictEvents {}
 
 class LoadDistrictEvent extends DistrictEvents{}
 
+class RefreshDistrictEvent extends DistrictEvents{}
+
 class SaveCheckinEvent extends DistrictEvents{
   Checkin checkin;
   SaveCheckinEvent({required this.checkin});

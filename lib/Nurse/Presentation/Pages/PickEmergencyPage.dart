@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:matri_kavach/Common/Widgets/BigButton.dart';
 import 'package:matri_kavach/Common/Widgets/PageFrame.dart';
-import 'package:matri_kavach/Common/Widgets/PaintedBackground.dart';
 import 'package:matri_kavach/Helpers/Fonts.dart';
+import 'package:matri_kavach/Helpers/Lang.dart';
 import 'package:matri_kavach/Helpers/Responsive.dart';
 import 'package:matri_kavach/Nurse/Presentation/Pages/PatientFormPage.dart';
 import 'package:matri_kavach/Referral/Domain/Checklists.dart';
@@ -15,37 +16,34 @@ class PickEmergencyPage extends StatefulWidget {
 }
 
 class _PickEmergencyPageState extends State<PickEmergencyPage> {
+  Emergency? picked;
+  bool other = false;
+
   @override
   Widget build(BuildContext context) {
     double height = MediaQuery.of(context).size.height;
     double width = MediaQuery.of(context).size.width;
-    List<Emergency> mother = Checklists.emergencies.where((e) => e.routed && e.id != "newborn").toList();
-    List<Emergency> baby = Checklists.emergencies.where((e) => e.routed && e.id == "newborn").toList();
+    List<Emergency> list = Checklists.emergencies.where((e) => e.routed).toList();
+    String needs = picked == null ? "" : trf("Needs {0}", [picked!.requires.take(2).map((id) => tr(Checklists.item(id).short)).join(tr(" and "))]);
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: const Color(0xFFFFFFFF),
       body: PageFrame(
-        title: "What is happening\nto her?",
+        title: "What is happening to her?",
         subtitle: "Tap one. No diagnosis needed.",
         largeTitle: true,
-        background: const PaintedBackground(kind: "wave",),
+        bottom: _bottomBar(context, needs),
         child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: width*0.04),
+          padding: EdgeInsets.symmetric(horizontal: width*0.05),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: height*0.035,),
-              _groupLabel(context, "MOTHER"),
-              const SizedBox(height: 8,),
-              _emergencyList(context, mother, _onPick),
-              SizedBox(height: height*0.018,),
-              _groupLabel(context, "NEWBORN"),
-              const SizedBox(height: 8,),
-              _emergencyList(context, baby, _onPick),
-              SizedBox(height: height*0.018,),
-              _otherRow(context, _onOther),
+              SizedBox(height: height*0.033,),
+              _grid(width, context, list),
+              SizedBox(height: height*0.016,),
+              _otherRow(context, other, _onOther),
               SizedBox(height: height*0.02,),
-              Center(child: Text(Checklists.signedBy,textAlign: TextAlign.center,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF667085),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 11)),)),
-              SizedBox(height: height*0.03,),
+              Center(child: Text(tr(Checklists.signedBy),textAlign: TextAlign.center,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 11)),)),
+              SizedBox(height: height*0.02,),
             ],
           ),
         ),
@@ -53,121 +51,106 @@ class _PickEmergencyPageState extends State<PickEmergencyPage> {
     );
   }
 
-  void _onPick(Emergency e){
-    Navigator.push(context, MaterialPageRoute(builder: (_) => PatientFormPage(emergency: e)));
+  Widget _bottomBar(BuildContext context,String needs){
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if(picked != null || other) Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Text(other ? tr("We will not route this one") : needs,textAlign: TextAlign.center,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
+        ),
+        BigButton(label: other ? "Call the doctor on duty" : "Continue",color: const Color(0xFFC73E3E),trailingSvg: other ? null : "assets/svg/ic_arrow_white.svg",onTap: (picked == null && !other) ? null : (other ? _onCallDoctor : _onContinue),),
+      ],
+    );
+  }
+
+  void _onPickTile(Emergency e){
+    setState(() {picked = e;other = false;});
   }
 
   void _onOther(){
+    setState(() {other = !other;picked = null;});
+  }
+
+  void _onContinue(){
+    Navigator.push(context, MaterialPageRoute(builder: (_) => PatientFormPage(emergency: picked!)));
+  }
+
+  void _onCallDoctor(){
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         icon: SvgPicture.asset("assets/svg/em_other.svg",height: 44,),
-        title: Text("Call the doctor now",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1D2939),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 18)),),
-        content: Text("Other emergencies are never routed by the app. Speak to the doctor on call first.",textAlign: TextAlign.center,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF667085),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),),
+        title: Text(tr("Call the doctor now"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 18)),),
+        content: Text(tr("Other emergencies are never routed by the app. Speak to the doctor on call first."),textAlign: TextAlign.center,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),),
         actions: [
           InkWell(
             onTap: () => Navigator.pop(ctx),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 8),
-              child: Text("OK",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF15803D),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 14)),),
+              child: Text(tr("OK"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 14)),),
             ),
           ),
         ],
       ),
     );
   }
-}
 
-Widget _groupLabel(BuildContext context,String text){
-  return Text(text,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF667085),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 12),letterSpacing: 0.6),);
-}
-
-Widget _emergencyList(BuildContext context,List<Emergency> list,void Function(Emergency) onPick){
-  return Container(
-    decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.circular(10),border: Border.all(color: const Color(0xFFE4E7EC))),
-    child: Column(
+  Widget _grid(double width,BuildContext context,List<Emergency> list){
+    double tile = (width*0.9 - 12) / 2;
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
       children: [
-        for(int i = 0; i < list.length; i++) _emergencyRow(context, list[i], i == list.length - 1, () => onPick(list[i])),
+        for(Emergency e in list) _tile(context, e, tile, picked?.id == e.id, () => _onPickTile(e)),
       ],
-    ),
-  );
+    );
+  }
 }
 
-Widget _emergencyRow(BuildContext context,Emergency e,bool isLast,VoidCallback onTap){
-  String needs = e.requires.take(2).map((id) => Checklists.item(id).short).join(", ");
+Widget _tile(BuildContext context,Emergency e,double size,bool selected,VoidCallback onTap){
+  Color text = selected ? Colors.white : const Color(0xFF1B1F4B);
+  Color sub = selected ? const Color(0xFFC9D0F5) : const Color(0xFF6B7080);
   return InkWell(
     onTap: onTap,
     child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 11),
-      decoration: BoxDecoration(border: isLast ? null : const Border(bottom: BorderSide(color: Color(0xFFF2F4F7)))),
-      child: Row(
+      width: size,height: 128,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: selected ? const Color(0xFF2E3790) : Colors.white,border: Border.all(color: selected ? const Color(0xFF2E3790) : const Color(0xFFD9DCEA))),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SvgPicture.asset(e.svg,height: 50,),
-          const SizedBox(width: 12,),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(e.label,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1D2939),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
-                const SizedBox(height: 1,),
-                Text(e.hindi,maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(color: const Color(0xFF667085),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 12)),),
-                Text("Needs $needs",maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF98A2B3),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),),
-              ],
-            ),
+          Container(
+            height: 40,width: 40,
+            decoration: BoxDecoration(color: selected ? const Color(0xFFFF6B6B) : const Color(0xFF2E3790),shape: BoxShape.circle),
+            child: Center(child: SvgPicture.asset(e.svg,height: 40,)),
           ),
-          SvgPicture.asset("assets/svg/ic_chevron.svg",height: 18,),
+          const Spacer(),
+          Text(tr(e.label),maxLines: 2,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.urbanist,color: text,fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 16),height: 1.15),),
+          const SizedBox(height: 2,),
+          Text(tr(e.hindi),maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(color: sub,fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 12)),),
         ],
       ),
     ),
   );
 }
 
-Widget _otherRow(BuildContext context,VoidCallback onTap){
+Widget _otherRow(BuildContext context,bool selected,VoidCallback onTap){
   return InkWell(
     onTap: onTap,
-    borderRadius: BorderRadius.circular(10),
-    child: CustomPaint(
-      painter: _DashedBorder(),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.7),borderRadius: BorderRadius.circular(10)),
-        child: Row(
-          children: [
-            SvgPicture.asset("assets/svg/em_other.svg",height: 36,),
-            const SizedBox(width: 12,),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text("Something else",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1D2939),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 14)),),
-                  Text("Call the doctor on duty first",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF667085),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 12)),),
-                ],
-              ),
-            ),
-            Text("Call",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFFB45309),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
-          ],
-        ),
+    child: Container(
+      height: 52,width: double.infinity,
+      decoration: BoxDecoration(color: selected ? const Color(0xFFECEFFD) : const Color(0xFFF6F7FB),border: Border.all(color: selected ? const Color(0xFF2E3790) : const Color(0xFFF6F7FB),width: 1.5)),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          SvgPicture.asset("assets/svg/ic_phone.svg",height: 18,colorFilter: ColorFilter.mode(selected ? const Color(0xFF2E3790) : const Color(0xFF4A5090), BlendMode.srcIn),),
+          const SizedBox(width: 10,),
+          Flexible(child: Text("${tr("Something else?")} ${tr("Call the doctor first")}",maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.urbanist,color: selected ? const Color(0xFF2E3790) : const Color(0xFF4A5090),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),)),
+        ],
       ),
     ),
   );
-}
-
-class _DashedBorder extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    Paint p = Paint()..color = const Color(0xFFD0D5DD)..style = PaintingStyle.stroke..strokeWidth = 1.5;
-    Path border = Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(10)));
-    for(var m in border.computeMetrics()){
-      double d = 0;
-      while(d < m.length){
-        canvas.drawPath(m.extractPath(d, d + 5), p);
-        d += 9;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

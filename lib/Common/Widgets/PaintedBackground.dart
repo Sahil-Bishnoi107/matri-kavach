@@ -8,7 +8,7 @@ class PaintedBackground extends StatelessWidget {
   final String kind;
   final double bandHeight;
   final Color color;
-  const PaintedBackground({super.key,required this.kind,this.bandHeight = 180,this.color = const Color(0xFF15803D)});
+  const PaintedBackground({super.key,required this.kind,this.bandHeight = 180,this.color = const Color(0xFF2E3790)});
 
   @override
   Widget build(BuildContext context) {
@@ -16,10 +16,10 @@ class PaintedBackground extends StatelessWidget {
   }
 }
 
-const Color _teal = Color(0xFF15803D);
-const Color _band = Color(0xFFE8F5EC);
-const Color _tint = Color(0xFFCDEBD6);
-const Color _red = Color(0xFFD92D20);
+const Color _teal = Color(0xFF2E3790);
+const Color _band = Color(0xFFECEFFD);
+const Color _tint = Color(0xFFD9DCEA);
+const Color _red = Color(0xFFC73E3E);
 
 class _BackgroundPainter extends CustomPainter {
   final String kind;
@@ -66,7 +66,7 @@ class _BackgroundPainter extends CustomPainter {
     canvas.drawCircle(const Offset(318, 64), 22, Paint()..color = Colors.white.withValues(alpha: 0.7));
     canvas.drawCircle(const Offset(318, 64), 34, _stroke(Colors.white.withValues(alpha: 0.5), 1));
     Path far = Path()..moveTo(0, 186)..cubicTo(50, 150, 100, 140, 160, 160)..cubicTo(220, 180, 270, 130, 390, 150)..lineTo(390, 260)..lineTo(0, 260)..close();
-    canvas.drawPath(far, Paint()..color = const Color(0xFFCDEBD6));
+    canvas.drawPath(far, Paint()..color = const Color(0xFFD9DCEA));
     Path near = Path()..moveTo(0, 214)..cubicTo(70, 186, 140, 200, 210, 190)..cubicTo(280, 180, 320, 172, 390, 186)..lineTo(390, 260)..lineTo(0, 260)..close();
     canvas.drawPath(near, Paint()..color = const Color(0xFFBFE3CB));
     Path road = Path()..moveTo(60, 236)..cubicTo(120, 214, 170, 220, 220, 196)..cubicTo(270, 172, 300, 170, 330, 160);
@@ -111,8 +111,8 @@ class _BackgroundPainter extends CustomPainter {
       double x = c[0];
       double y = c[1];
       double a = c[2];
-      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(x, y),width: a * 0.9,height: a * 2.6), const Radius.circular(1)), p);
-      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(x, y),width: a * 2.6,height: a * 0.9), const Radius.circular(1)), p);
+      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(x, y),width: a * 0.9,height: a * 2.6), Radius.zero), p);
+      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(x, y),width: a * 2.6,height: a * 0.9), Radius.zero), p);
     }
   }
 

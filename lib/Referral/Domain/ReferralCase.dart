@@ -1,4 +1,6 @@
+import 'package:matri_kavach/District/Domain/Facility.dart';
 import 'package:matri_kavach/District/Domain/Patient.dart';
+import 'package:matri_kavach/Helpers/ServerClock.dart';
 import 'package:matri_kavach/Referral/Domain/CaseEvent.dart';
 import 'package:matri_kavach/Referral/Domain/Checklists.dart';
 import 'package:matri_kavach/Referral/Domain/RoutingEngine.dart';
@@ -15,6 +17,7 @@ class CaseStatus{
   static const String escalated = "ESCALATED";
   static const String transferred = "TRANSFERRED";
   static const String notArrived = "NOT_ARRIVED";
+  static const String cancelled = "CANCELLED";
 }
 
 class ReferralCase{
@@ -46,7 +49,39 @@ class ReferralCase{
     required this.deadline,required this.stage,required this.ambulanceId,required this.rerouted,required this.sentAt,required this.confirmedAt,
     required this.readyOnArrival,required this.outcome,required this.feedback,required this.events});
 
-  bool get isOpen => status != CaseStatus.closed && status != CaseStatus.discharged && status != CaseStatus.notArrived;
+  factory ReferralCase.fromJson(Map<String, dynamic> json,List<Facility> facilities){
+    List<CaseEvent> events = [];
+    for(var v in json["events"]){
+      events.add(CaseEvent.fromJson(v));
+    }
+    return ReferralCase(
+      id: json["id"],
+      emergency: Checklists.emergency(json["emergencyId"]),
+      patient: Patient.fromJson(json["patient"]),
+      status: json["status"],
+      proposal: json["proposal"] == null ? null : Proposal.fromJson(json["proposal"], facilities),
+      changed: Set<String>.from(json["changed"]),
+      tried: Set<String>.from(json["tried"]),
+      primaryId: json["primaryId"],
+      backupId: json["backupId"],
+      backupHeld: json["backupHeld"],
+      backupMinutes: json["backupMinutes"],
+      confirmedId: json["confirmedId"],
+      readyInMin: json["readyInMin"],
+      deadline: ServerClock.parseOrNull(json["deadline"]),
+      stage: json["stage"],
+      ambulanceId: json["ambulanceId"],
+      rerouted: json["rerouted"],
+      sentAt: ServerClock.parseOrNull(json["sentAt"]),
+      confirmedAt: ServerClock.parseOrNull(json["confirmedAt"]),
+      readyOnArrival: json["readyOnArrival"],
+      outcome: json["outcome"],
+      feedback: json["feedback"],
+      events: events,
+    );
+  }
+  bool get isOpen => status != CaseStatus.closed && status != CaseStatus.discharged && status != CaseStatus.notArrived && status != CaseStatus.cancelled;
+  bool get canCancel => status == CaseStatus.proposed || isWaiting;
   bool get isWaiting => status == CaseStatus.sent || status == CaseStatus.escalated;
 
   bool asks(String facilityId){
