@@ -8,6 +8,7 @@ import 'package:matri_kavach/Helpers/Responsive.dart';
 import 'package:matri_kavach/LabourRoom/Domain/CheckinExtractor.dart';
 import 'package:matri_kavach/LabourRoom/Domain/VoiceResult.dart';
 import 'package:matri_kavach/Referral/Domain/Checklists.dart';
+import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
@@ -25,6 +26,7 @@ class _VoiceCheckinPageState extends State<VoiceCheckinPage> {
   TextEditingController typedController = TextEditingController();
   bool sttReady = false;
   bool listening = false;
+  bool hindiMissing = false;
   String locale = "hi_IN";
   String transcript = "";
   String? error;
@@ -74,11 +76,14 @@ class _VoiceCheckinPageState extends State<VoiceCheckinPage> {
                   children: [
                     SizedBox(height: height*0.022,),
                     if(draft == null) _languageRow(context, locale, _onLocale),
+                    if(draft == null && hindiMissing && locale == "hi_IN") _note(context, "Hindi speech isn't set up on this phone. Pick English or type the note."),
                     if(draft == null) SizedBox(height: height*0.03,),
                     if(draft == null) Center(child: _micButton(height, context, listening, _onMic)),
                     if(draft == null) SizedBox(height: height*0.015,),
-                    if(draft == null) Center(child: Text(listening ? tr("Listening... speak for up to 30 seconds") : (sttReady ? tr("Tap the mic and speak the shift note") : tr("Speech not available here: type the note below")),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF777777),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),)),
-                    if(error != null) Padding(padding: const EdgeInsets.only(top: 6),child: Text(tr(error!),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF2E3790),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),)),
+                    if(draft == null && error == null) Center(child: Text(listening ? tr("Listening... speak for up to 30 seconds") : (sttReady ? tr("Tap the mic and speak the shift note") : tr("Speech not available here: type the note below")),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF777777),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),)),
+                    if(error != null) _note(context, error!),
+                    if(draft == null && !listening) SizedBox(height: height*0.02,),
+                    if(draft == null && !listening) _howToSpeak(context, locale),
                     SizedBox(height: height*0.02,),
                     _transcriptBox(context, transcript),
                     if(draft == null) SizedBox(height: height*0.015,),
@@ -98,20 +103,40 @@ class _VoiceCheckinPageState extends State<VoiceCheckinPage> {
   Future<void> _initSpeech()async{
     try{
       bool ok = await stt.initialize(onError: _onSpeechError,onStatus: _onSpeechStatus);
+      bool mic = ok || await stt.hasPermission;
+      // an empty list means the phone did not say, so only a list without Hindi counts as missing
+      List<LocaleName> locales = ok ? await stt.locales() : [];
+      bool noHindi = locales.isNotEmpty && !locales.any((l) => l.localeId.toLowerCase().startsWith("hi"));
       if(!mounted){return;}
-      setState(() { sttReady = ok; });
+      setState(() {
+        sttReady = ok;
+        hindiMissing = noHindi;
+        if(!mic){error = "Microphone permission is off. Allow it in Settings, or type the note.";}
+      });
     }
     catch(e){
       print("Exception occured while starting speech : $e");
     }
   }
 
-  void _onSpeechError(dynamic e){
+  void _onSpeechError(SpeechRecognitionError e){
     if(!mounted){return;}
-    setState(() {
-      listening = false;
-      error = "Could not hear clearly. Try again or type the note.";
-    });
+    bool wasListening = listening;
+    setState(() { listening = false; });
+    // it stopped early but heard something: use what it heard
+    if(wasListening && transcript.trim().isNotEmpty && draft == null){
+      _extract(transcript);
+      return;
+    }
+    setState(() { error = _errorText(e.errorMsg); });
+  }
+
+  String _errorText(String code){
+    if(code == "error_no_match" || code == "error_speech_timeout"){return "Didn't hear anything. Tap the mic and speak again.";}
+    if(code == "error_language_not_supported" || code == "error_language_unavailable"){return "Hindi speech isn't set up on this phone. Pick English or type the note.";}
+    if(code.startsWith("error_network") || code == "error_server_disconnected" || code == "error_server"){return "No internet. Connect, or type the note.";}
+    if(code == "error_permission" || code == "error_insufficient_permissions"){return "Microphone permission is off. Allow it in Settings, or type the note.";}
+    return "Could not hear clearly. Try again or type the note.";
   }
 
   void _onSpeechStatus(String status){
@@ -124,7 +149,10 @@ class _VoiceCheckinPageState extends State<VoiceCheckinPage> {
   }
 
   void _onLocale(String l){
-    setState(() { locale = l; });
+    setState(() {
+      locale = l;
+      error = null;
+    });
   }
 
   Future<void> _onMic()async{
@@ -140,7 +168,7 @@ class _VoiceCheckinPageState extends State<VoiceCheckinPage> {
     });
     await stt.listen(
       onResult: _onSpeechResult,
-      listenOptions: SpeechListenOptions(partialResults: true,onDevice: true,listenMode: ListenMode.dictation,localeId: locale,listenFor: const Duration(seconds: 30),pauseFor: const Duration(seconds: 4)),
+      listenOptions: SpeechListenOptions(partialResults: true,onDevice: false,listenMode: ListenMode.dictation,localeId: locale,listenFor: const Duration(seconds: 30),pauseFor: const Duration(seconds: 4)),
     );
   }
 
@@ -203,10 +231,41 @@ class _VoiceCheckinPageState extends State<VoiceCheckinPage> {
   }
 }
 
+// what to say, with an example in the language picked above
+Widget _howToSpeak(BuildContext context,String locale){
+  String example = locale == "hi_IN"
+      ? "ओटी तैयार है, बेहोशी वाले डॉक्टर नहीं हैं, एचडीयू बेड खाली है, ऑक्सीटोसिन स्टॉक में है, अल्ट्रासाउंड खराब है, बी पॉजिटिव तीन यूनिट, ओ पॉजिटिव दो यूनिट, चार नर्स ड्यूटी पर हैं।"
+      : "Theatre is free, anaesthetist is not here, HDU bed free, oxytocin in stock, ultrasound not working, B positive 3 units, O positive 2 units, 4 nurses on duty.";
+  return Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(14),
+    color: const Color(0xFFECEFFD),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(tr("How to speak"),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 14)),),
+        const SizedBox(height: 4,),
+        Text(tr("Say each item and whether it is ready or not, with a short pause between them. Then each blood group with its units, and the nurses on duty. Anything you don't say stays as it was."),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13),height: 1.35),),
+        const SizedBox(height: 8,),
+        Text(tr("For example"),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF6B7080),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),),
+        const SizedBox(height: 2,),
+        Text("\"$example\"",style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w600,fontStyle: FontStyle.italic,fontSize: Responsive.font(context, 13),height: 1.4),),
+      ],
+    ),
+  );
+}
+
+Widget _note(BuildContext context,String text){
+  return Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Text(tr(text),textAlign: TextAlign.center,style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFFC73E3E),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),),
+  );
+}
+
 Widget _languageRow(BuildContext context,String locale,void Function(String) onLocale){
   return Row(
     children: [
-      Text(tr("Language"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF777777),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),),
+      Text(tr("Language"),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF777777),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),),
       const Spacer(),
       _langChip(context, "हिंदी / Hinglish", locale == "hi_IN", () => onLocale("hi_IN")),
       const SizedBox(width: 8,),
@@ -252,7 +311,7 @@ Widget _transcriptBox(BuildContext context,String transcript){
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(tr("What we heard"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
+        Text(tr("What we heard"),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
         const SizedBox(height: 6,),
         Text(transcript.isEmpty ? "..." : "\"$transcript\"",style: TextStyle(color: const Color(0xFF333333),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 14),height: 1.4),),
       ],
@@ -268,7 +327,7 @@ Widget _typeBox(BuildContext context,TextEditingController controller,VoidCallba
     style: TextStyle(color: const Color(0xFF333333),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),
     decoration: InputDecoration(
       hintText: tr("Or type the note here"),
-      hintStyle: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFFB0B4BA),fontSize: Responsive.font(context, 13)),
+      hintStyle: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFFB0B4BA),fontSize: Responsive.font(context, 13)),
       filled: true,fillColor: Colors.white,isDense: true,
       suffixIcon: IconButton(onPressed: onDone,icon: const Icon(Icons.arrow_forward_rounded,color: Color(0xFF2E3790))),
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.zero,borderSide: const BorderSide(color: Color(0xFFE3E6F0))),
@@ -288,7 +347,7 @@ Widget _aiChip(BuildContext context){
           children: [
             Icon(Icons.offline_bolt_rounded,color: const Color(0xFF2E3790),size: Responsive.icon(context, 14),),
             const SizedBox(width: 4,),
-            Text(tr("Read on this phone · works offline"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 11)),),
+            Text(tr("Read on this phone · works offline"),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 11)),),
           ],
         ),
       ),
@@ -317,9 +376,9 @@ Widget _readbackRow(BuildContext context,ChecklistItem it,bool? v,bool changed){
     decoration: BoxDecoration(color: changed ? const Color(0xFFECEFFD) : Colors.transparent,border: const Border(bottom: BorderSide(color: Color(0xFFFFFFFF)))),
     child: Row(
       children: [
-        Expanded(child: Text(trCap(it.short),style: TextStyle(fontFamily: Fonts.urbanist,color: v == null ? const Color(0xFF777777) : const Color(0xFF333333),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),)),
-        if(changed) Padding(padding: const EdgeInsets.only(right: 8),child: Text(tr("changed"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 10)),)),
-        Text(tr(label),style: TextStyle(fontFamily: Fonts.urbanist,color: c,fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
+        Expanded(child: Text(trCap(it.short),style: TextStyle(fontFamily: Fonts.nunito,color: v == null ? const Color(0xFF777777) : const Color(0xFF333333),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),)),
+        if(changed) Padding(padding: const EdgeInsets.only(right: 8),child: Text(tr("changed"),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 10)),)),
+        Text(tr(label),style: TextStyle(fontFamily: Fonts.nunito,color: c,fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
       ],
     ),
   );
@@ -331,8 +390,8 @@ Widget _extraRow(BuildContext context,String label,String value){
     decoration: const BoxDecoration(color: Color(0xFFECEFFD),border: Border(bottom: BorderSide(color: Color(0xFFFFFFFF)))),
     child: Row(
       children: [
-        Expanded(child: Text(tr(label),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),)),
-        Text(tr(value),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
+        Expanded(child: Text(tr(label),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF333333),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),)),
+        Text(tr(value),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
       ],
     ),
   );

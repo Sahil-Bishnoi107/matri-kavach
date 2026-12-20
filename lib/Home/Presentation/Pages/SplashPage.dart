@@ -93,13 +93,13 @@ Widget _wordmark(double width,BuildContext context){
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _slideIn(title, Text("Kavach",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 52),letterSpacing: -1.2,height: 1),)),
+          _slideIn(title, Text("Kavach",style: TextStyle(fontFamily: Fonts.outfit,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 52),letterSpacing: -1.2,height: 1),)),
           const SizedBox(height: 6,),
-          _slideIn(sub, Text(tr("for mothers"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 19)),)),
+          _slideIn(sub, Text(tr("for mothers"),style: TextStyle(fontFamily: Fonts.outfit,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 19)),)),
           const SizedBox(height: 22,),
           Container(height: 4,width: 64*bar,color: const Color(0xFFFF6B6B),),
           const SizedBox(height: 22,),
-          _slideIn(line, SizedBox(width: width*0.64,child: Text(tr("Every mother reaches a ready hospital, on the first try."),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 17),height: 1.4),))),
+          _slideIn(line, SizedBox(width: width*0.64,child: Text(tr("Every mother reaches a ready hospital, on the first try."),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 17),height: 1.4),))),
         ],
       );
     },

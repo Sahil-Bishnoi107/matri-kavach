@@ -3,7 +3,7 @@ using System.Text;
 
 namespace MatriKavach.Api.Helpers;
 
-// One log line per API call: method, path, status, milliseconds, then the request and response bodies (cut at MaxBody characters).
+// One log line per API call: method, path, status, milliseconds. Bodies (mothers' details) are added only when running in Development.
 public static class RequestLogging
 {
     const int MaxBody = 1500;
@@ -11,6 +11,7 @@ public static class RequestLogging
     public static void UseRequestLogging(this WebApplication app)
     {
         var log = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Api");
+        bool bodies = app.Environment.IsDevelopment();
         app.Use(async (ctx, next) =>
         {
             var path = ctx.Request.Path.Value ?? "";
@@ -19,7 +20,7 @@ public static class RequestLogging
             var watch = Stopwatch.StartNew();
             var reqBody = await ReadRequest(ctx.Request);
             // sign-in requests and replies carry passwords and tokens: never log them
-            bool secret = path.StartsWith("/api/auth", StringComparison.OrdinalIgnoreCase);
+            bool secret = !bodies || path.StartsWith("/api/auth", StringComparison.OrdinalIgnoreCase);
             if (secret) reqBody = "(hidden)";
             var original = ctx.Response.Body;
             using var buffer = new MemoryStream();

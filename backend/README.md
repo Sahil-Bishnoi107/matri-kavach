@@ -34,7 +34,7 @@ The app reads the server address from `lib/Networking/Url.dart` (`apiUrl`). Put 
 | POST /api/cases | new case from emergency + mother's details |
 | POST /api/cases/{id}/change, /send, /reply, /team, /close, /discharge, /feedback | the referral steps |
 
-A background worker checks reply deadlines every second: no reply in 2:00 rings the labour room, no answer after 60 more seconds moves the case to the backup or the fallback.
+A background worker checks reply deadlines every second: no reply in 2:00 starts one last minute, and no answer after that moves the case to the backup or the fallback.
 
 ## Tests
 
@@ -53,4 +53,14 @@ dotnet user-secrets set "Agora:AppId" "<32 hex characters>"
 dotnet user-secrets set "Agora:AppCertificate" "<32 hex characters>"
 ```
 
-Without Agora:AppId the call endpoints answer 503. Tonight's sample check-ins are off by default: set Seed:DemoCheckins to 	rue to pre-fill them. Every API call is logged with its status, time and bodies.
+Without Agora:AppId the call endpoints answer 503.
+
+## Settings
+
+| Setting | Default | What it does |
+|---|---|---|
+| `Seed:DemoCheckins` | false | pre-fills tonight's check-ins for the four hospitals |
+| `Testing:AlwaysReady` | unset | a facility id (e.g. `sdh_kheri`) that always counts as checked in with everything, for demonstrations at any hour |
+| `Auth:AdminKey` | unset | enables the account admin endpoints and `POST /api/cases/clear` |
+
+On a server use env vars with `__`, e.g. `Testing__AlwaysReady`. Every API call is logged with method, path, status and time; request and response bodies are logged only in Development, and never for `/api/auth`.

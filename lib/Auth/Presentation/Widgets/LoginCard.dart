@@ -45,7 +45,7 @@ class LoginCard extends StatelessWidget {
 Widget _label(BuildContext context,String text){
   return Padding(
     padding: const EdgeInsets.only(left: 2,bottom: 6),
-    child: Text(tr(text),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
+    child: Text(tr(text),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
   );
 }
 
@@ -56,7 +56,7 @@ Widget _phoneField(BuildContext context,TextEditingController controller,FocusNo
         height: 50,width: 56,
         alignment: Alignment.center,
         color: const Color(0xFFECEFFD),
-        child: Text("+91",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
+        child: Text("+91",style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
       ),
       Expanded(
         child: SizedBox(
@@ -67,7 +67,7 @@ Widget _phoneField(BuildContext context,TextEditingController controller,FocusNo
             textInputAction: TextInputAction.next,
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r"[0-9 ]")),LengthLimitingTextInputFormatter(11)],
             onSubmitted: (_) => next.requestFocus(),
-            style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 16),letterSpacing: 0.5),
+            style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 16),letterSpacing: 0.5),
             decoration: _inputDecoration(context, "90000 00001"),
           ),
         ),
@@ -89,7 +89,7 @@ Widget _passwordField(BuildContext context,TextEditingController controller,Focu
       autocorrect: false,
       enableSuggestions: false,
       onSubmitted: (_) => onDone(),
-      style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 16),letterSpacing: show ? 0.5 : 3),
+      style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 16),letterSpacing: show ? 0.5 : 3),
       decoration: _inputDecoration(context, "●●●●●●●●").copyWith(
         suffixIcon: InkWell(onTap: onToggle,child: SizedBox(width: 48,child: Center(child: SvgPicture.asset(show ? "assets/svg/ic_eye_off.svg" : "assets/svg/ic_eye.svg",height: 20,)))),
       ),
@@ -102,7 +102,7 @@ InputDecoration _inputDecoration(BuildContext context,String hint){
     filled: true,
     fillColor: const Color(0xFFF6F7FB),
     hintText: hint,
-    hintStyle: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFFB4B8CA),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 16)),
+    hintStyle: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFFB4B8CA),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 16)),
     contentPadding: const EdgeInsets.symmetric(horizontal: 14,vertical: 14),
     enabledBorder: const OutlineInputBorder(borderRadius: BorderRadius.zero,borderSide: BorderSide(color: Color(0xFFF6F7FB))),
     focusedBorder: const OutlineInputBorder(borderRadius: BorderRadius.zero,borderSide: BorderSide(color: Color(0xFF2E3790),width: 1.5)),
@@ -114,6 +114,6 @@ Widget _errorLine(BuildContext context,String text){
     width: double.infinity,
     padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 10),
     color: const Color(0xFFFFE9E9),
-    child: Text(tr(text),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFFC73E3E),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),),
+    child: Text(tr(text),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFFC73E3E),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),),
   );
 }

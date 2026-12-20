@@ -65,7 +65,7 @@ class _CallPageState extends State<CallPage> {
                     child: Row(
                       children: [
                         const SizedBox(width: 70,),
-                        Expanded(child: Center(child: Text(tr(_label(state)),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF9096AD),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 12),letterSpacing: 1.2),))),
+                        Expanded(child: Center(child: Text(tr(_label(state)),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF9096AD),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 12),letterSpacing: 1.2),))),
                         const LangSwitch(),
                       ],
                     ),
@@ -75,13 +75,13 @@ class _CallPageState extends State<CallPage> {
                   SizedBox(height: height*0.03,),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: width*0.08),
-                    child: Text(tr(lastName),textAlign: TextAlign.center,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 24),height: 1.15),),
+                    child: Text(tr(lastName),textAlign: TextAlign.center,style: TextStyle(fontFamily: Fonts.outfit,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 24),height: 1.15),),
                   ),
                   SizedBox(height: height*0.01,),
                   _status(context, state),
                   if (over && connectedAt != null && endedAt != null) ...[
                     const SizedBox(height: 4,),
-                    Text(trf("Lasted {0}", [_duration(endedAt!.difference(connectedAt!))]),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 14)),),
+                    Text(trf("Lasted {0}", [_duration(endedAt!.difference(connectedAt!))]),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 14)),),
                   ],
                   const Spacer(flex: 3,),
                   if (over) Padding(padding: EdgeInsets.symmetric(horizontal: width*0.08),child: _toggleButton(context, "Close", Icons.close_rounded, false, _closeNow)),
@@ -169,8 +169,8 @@ Widget _avatar(double height,BuildContext context,CallStates state){
 }
 
 Widget _status(BuildContext context,CallStates state){
-  TextStyle style = TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 16));
-  TextStyle overStyle = TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFFC73E3E),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 16));
+  TextStyle style = TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF6B7080),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 16));
+  TextStyle overStyle = TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFFC73E3E),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 16));
   if (state is IncomingCallState) {return Text(tr("Incoming call"),style: style,);}
   if (state is ConnectingCallState) {return Text(tr("Connecting..."),style: style,);}
   if (state is ActiveCallState && state.remoteUid == null) {
@@ -229,7 +229,7 @@ Widget _bigButton(BuildContext context,String label,IconData icon,Color color,Vo
         children: [
           Icon(icon,color: Colors.white,size: Responsive.icon(context, 22),),
           const SizedBox(width: 8,),
-          Text(tr(label),style: TextStyle(fontFamily: Fonts.urbanist,color: Colors.white,fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 16)),),
+          Text(tr(label),style: TextStyle(fontFamily: Fonts.nunito,color: Colors.white,fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 16)),),
         ],
       ),
     ),
@@ -247,7 +247,7 @@ Widget _toggleButton(BuildContext context,String label,IconData icon,bool active
         children: [
           Icon(icon,color: active ? Colors.white : const Color(0xFF2E3790),size: Responsive.icon(context, 20),),
           const SizedBox(width: 8,),
-          Text(tr(label),style: TextStyle(fontFamily: Fonts.urbanist,color: active ? Colors.white : const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 14)),),
+          Text(tr(label),style: TextStyle(fontFamily: Fonts.nunito,color: active ? Colors.white : const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 14)),),
         ],
       ),
     ),

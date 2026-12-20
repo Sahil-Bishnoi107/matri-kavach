@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:matri_kavach/Helpers/ApiResponse.dart';
 import 'package:matri_kavach/Helpers/ServerClock.dart';
 import 'package:matri_kavach/District/Data/DistrictRepo.dart';
 import 'package:matri_kavach/Referral/Data/ReferralRepo.dart';
@@ -27,6 +28,7 @@ class ReferralBloc extends Bloc<ReferralEvents, ReferralStates>{
     on<HospitalReplyEvent>(_onReply);
     on<TickEvent>(_onTick);
     on<CancelCaseEvent>(_onCancel);
+    on<ChooseHospitalEvent>(_onChoose);
     on<TeamReadyEvent>(_onTeam);
     on<CloseCaseEvent>(_onClose);
     on<DischargeEvent>(_onDischarge);
@@ -45,6 +47,17 @@ class ReferralBloc extends Bloc<ReferralEvents, ReferralStates>{
     if(res.statusCode != 200){ emit(ErrorReferralState()); return; }
     cases = res.data;
     emit(LoadedReferralState(cases: cases,lastCreatedId: lastCreatedId,now: ServerClock.now()));
+  }
+
+  // only a 200 from the server counts as done; anything else keeps the screen as it was and says so
+  Future<void> _afterWrite(ApiResponse res,String caseId,String action,Emitter<ReferralStates> emit)async{
+    if(res.statusCode != 200){
+      emit(ActionFailedReferralState(cases: cases,lastCreatedId: lastCreatedId,now: ServerClock.now(),caseId: caseId,action: action));
+      return;
+    }
+    var cres = await referralRepo.getCases();
+    if(cres.statusCode == 200){cases = cres.data;}
+    emit(ActionDoneReferralState(cases: cases,lastCreatedId: lastCreatedId,now: ServerClock.now(),caseId: caseId,action: action));
   }
 
   Future<void> _onLoad(LoadCasesEvent event,Emitter<ReferralStates> emit)async{
@@ -67,13 +80,13 @@ class ReferralBloc extends Bloc<ReferralEvents, ReferralStates>{
   }
 
   Future<void> _onSend(SendCaseEvent event,Emitter<ReferralStates> emit)async{
-    await referralRepo.sendCase(event.caseId);
-    await _emitCases(emit);
+    var res = await referralRepo.sendCase(event.caseId);
+    await _afterWrite(res, event.caseId, "send", emit);
   }
 
   Future<void> _onReply(HospitalReplyEvent event,Emitter<ReferralStates> emit)async{
-    await referralRepo.hospitalReply(event.caseId, event.facilityId, event.reply, event.minutes);
-    await _emitCases(emit);
+    var res = await referralRepo.hospitalReply(event.caseId, event.facilityId, event.reply, event.minutes);
+    await _afterWrite(res, event.caseId, "reply", emit);
   }
 
   // every second the countdowns move; every other second the phone asks the server what changed (other phones, timeouts)
@@ -99,27 +112,32 @@ class ReferralBloc extends Bloc<ReferralEvents, ReferralStates>{
   }
 
   Future<void> _onCancel(CancelCaseEvent event,Emitter<ReferralStates> emit)async{
-    await referralRepo.cancelCase(event.caseId);
-    await _emitCases(emit);
+    var res = await referralRepo.cancelCase(event.caseId);
+    await _afterWrite(res, event.caseId, "cancel", emit);
+  }
+
+  Future<void> _onChoose(ChooseHospitalEvent event,Emitter<ReferralStates> emit)async{
+    var res = await referralRepo.chooseHospital(event.caseId, event.facilityId);
+    await _afterWrite(res, event.caseId, "choose", emit);
   }
 
   Future<void> _onTeam(TeamReadyEvent event,Emitter<ReferralStates> emit)async{
-    await referralRepo.teamReady(event.caseId);
-    await _emitCases(emit);
+    var res = await referralRepo.teamReady(event.caseId);
+    await _afterWrite(res, event.caseId, "team", emit);
   }
 
   Future<void> _onClose(CloseCaseEvent event,Emitter<ReferralStates> emit)async{
-    await referralRepo.closeCase(event.caseId, event.arrival, event.everythingReady, event.missingItem, event.outcome);
-    await _emitCases(emit);
+    var res = await referralRepo.closeCase(event.caseId, event.arrival, event.everythingReady, event.missingItem, event.outcome);
+    await _afterWrite(res, event.caseId, "close", emit);
   }
 
   Future<void> _onDischarge(DischargeEvent event,Emitter<ReferralStates> emit)async{
-    await referralRepo.discharge(event.caseId);
-    await _emitCases(emit);
+    var res = await referralRepo.discharge(event.caseId);
+    await _afterWrite(res, event.caseId, "discharge", emit);
   }
 
   Future<void> _onFeedback(FeedbackEvent event,Emitter<ReferralStates> emit)async{
-    await referralRepo.feedback(event.caseId, event.answer);
-    await _emitCases(emit);
+    var res = await referralRepo.feedback(event.caseId, event.answer);
+    await _afterWrite(res, event.caseId, "feedback", emit);
   }
 }

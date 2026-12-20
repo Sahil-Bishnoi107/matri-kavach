@@ -46,7 +46,8 @@ public static class RoutingEngine
         {
             if (!(items.TryGetValue(id, out var v) && v == true)) missing.Add(id);
         }
-        if (e.NeedsBlood && bloodGroup != null && units.Count > 0 && (units.TryGetValue(bloodGroup, out var n) ? n : 0) == 0 && !missing.Contains("blood")) missing.Add("blood_stock");
+        // units not given for her group count as none: the hospital must say it has her blood
+        if (e.NeedsBlood && bloodGroup != null && (units.TryGetValue(bloodGroup, out var n) ? n : 0) == 0 && !missing.Contains("blood")) missing.Add("blood_stock");
         return new FacilityStatus(f, missing.Count == 0 ? Ready : NotReady, missing, minutes, c);
     }
 

@@ -11,4 +11,12 @@ class LoadedDistrictState extends DistrictStates{
   LoadedDistrictState({required this.district});
 }
 
+// after a check-in save: still loaded, so every page keeps working; the check-in page tells the user which one it was
+class SavedCheckinDistrictState extends LoadedDistrictState{
+  SavedCheckinDistrictState({required super.district});
+}
+class SaveFailedDistrictState extends LoadedDistrictState{
+  SaveFailedDistrictState({required super.district});
+}
+
 class ErrorDistrictState extends DistrictStates{}

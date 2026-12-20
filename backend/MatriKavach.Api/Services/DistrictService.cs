@@ -16,7 +16,7 @@ public class DistrictService(AppDbContext db, IConfiguration? config = null)
         var checkins = SeedData.WithAlwaysReady(await db.Checkins.AsNoTracking().ToListAsync(), facilities, config);
         var fullAt = facilities.Where(f => f.FullAt != null).ToDictionary(f => f.Id, f => f.FullAt!.Value);
         return new DistrictDto(SeedData.DistrictName, phc.ToDto(), SeedData.Mother, facilities.Select(f => f.ToDto()).ToList(), ambulances.Select(a => a.ToDto()).ToList(),
-            checkins.Select(c => c.ToDto()).ToList(), fullAt, DateTime.UtcNow);
+            checkins.Select(c => c.ToDto()).ToList(), fullAt, DateTime.UtcNow, SeedData.AlwaysReadyId(config));
     }
 
     public async Task<DistrictDto?> SaveCheckin(SaveCheckinRequest req)

@@ -85,7 +85,8 @@ class RoutingEngine{
     for(String id in e.requires){
       if(c.items[id] != true){missing.add(id);}
     }
-    if(e.needsBlood && bloodGroup != null && c.bloodUnits.isNotEmpty && (c.bloodUnits[bloodGroup] ?? 0) == 0 && !missing.contains("blood")){
+    // units not given for her group count as none: the hospital must say it has her blood
+    if(e.needsBlood && bloodGroup != null && (c.bloodUnits[bloodGroup] ?? 0) == 0 && !missing.contains("blood")){
       missing.add("blood_stock");
     }
     return FacilityStatus(facility: f,status: missing.isEmpty ? ready : notReady,missing: missing,eta: minutes,checkin: c);

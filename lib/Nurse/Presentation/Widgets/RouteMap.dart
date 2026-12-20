@@ -40,7 +40,7 @@ class _MapPainter extends CustomPainter {
   }
 
   void _text(Canvas canvas,String text,double x,double y,FontWeight weight,Color color,bool right,double width){
-    TextPainter tp = TextPainter(text: TextSpan(text: text,style: TextStyle(fontFamily: Fonts.urbanist,fontSize: 12,fontWeight: weight,color: color)),textDirection: TextDirection.ltr)..layout(maxWidth: width * 0.6);
+    TextPainter tp = TextPainter(text: TextSpan(text: text,style: TextStyle(fontFamily: Fonts.nunito,fontSize: 12,fontWeight: weight,color: color)),textDirection: TextDirection.ltr)..layout(maxWidth: width * 0.6);
     tp.paint(canvas, Offset(right ? x - tp.width : x, y - tp.height / 2));
   }
 

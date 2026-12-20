@@ -57,6 +57,6 @@ app.MapControllers();
 app.MapHub<CallHub>("/hubs/calls");
 app.MapGet("/", () => "Matri-Kavach API running");
 // for UptimeRobot: cheap, never touches the database, so pings keep Render awake without waking Neon
-app.MapGet("/api/health", (PushService push) => Results.Ok(new { status = "ok", time = DateTime.UtcNow, push = push.Enabled }));
+app.MapGet("/api/health", (PushService push) => Results.Ok(new { status = "ok", time = DateTime.UtcNow, push = push.Enabled, build = config["BUILD_REF"] ?? "local", contract = 2 }));
 
 app.Run();

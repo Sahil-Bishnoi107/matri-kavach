@@ -49,6 +49,12 @@ class CloseCaseEvent extends ReferralEvents{
   CloseCaseEvent({required this.caseId,required this.arrival,this.everythingReady,this.missingItem,this.outcome});
 }
 
+class ChooseHospitalEvent extends ReferralEvents{
+  String caseId;
+  String facilityId;
+  ChooseHospitalEvent({required this.caseId,required this.facilityId});
+}
+
 class DischargeEvent extends ReferralEvents{
   String caseId;
   DischargeEvent({required this.caseId});

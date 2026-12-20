@@ -85,8 +85,8 @@ Widget _eventRow(BuildContext context,CaseEvent e,DateTime? sentAt,bool isLast){
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(DateFormat("HH:mm").format(e.time),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
-              if(since.isNotEmpty) Text(tr(since),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF777777),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 10)),),
+              Text(DateFormat("HH:mm").format(e.time),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
+              if(since.isNotEmpty) Text(tr(since),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF777777),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 10)),),
             ],
           ),
         ),
@@ -103,9 +103,9 @@ Widget _eventRow(BuildContext context,CaseEvent e,DateTime? sentAt,bool isLast){
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(tr(e.actor),style: TextStyle(fontFamily: Fonts.urbanist,color: dot,fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 11)),),
+                Text(tr(e.actor),style: TextStyle(fontFamily: Fonts.nunito,color: dot,fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 11)),),
                 const SizedBox(height: 2,),
-                Text(tr(e.text),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13),height: 1.4),),
+                Text(tr(e.text),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF333333),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13),height: 1.4),),
               ],
             ),
           ),

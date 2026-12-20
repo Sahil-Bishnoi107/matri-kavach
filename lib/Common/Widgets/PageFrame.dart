@@ -41,7 +41,7 @@ class PageFrame extends StatelessWidget {
                       if(onLogout != null) _iconButton("assets/svg/ic_logout.svg", onLogout!),
                       if(showBack && onLogout == null) _iconButton("assets/svg/ic_back.svg", () => Navigator.pop(context)),
                       if(showBack || onLogout != null) const SizedBox(width: 12,),
-                      Expanded(child: largeTitle ? (topNote == null ? const SizedBox(height: 34,) : Text(tr(topNote!),textAlign: TextAlign.right,maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),)) : _titleBlock(context, title, subtitle, null, 21)),
+                      Expanded(child: largeTitle ? (topNote == null ? const SizedBox(height: 34,) : Text(tr(topNote!),textAlign: TextAlign.right,maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF6B7080),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),)) : _titleBlock(context, title, subtitle, null, 21)),
                       if(showSwitch && onLogout == null) const SizedBox(width: 12,),
                       if(showSwitch && onLogout == null) _iconButton("assets/svg/ic_switch.svg", () => Navigator.popUntil(context, (r) => r.isFirst)),
                       const SizedBox(width: 10,),
@@ -72,11 +72,11 @@ Widget _titleBlock(BuildContext context,String title,String? subtitle,String? ki
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      if(kicker != null) Text(tr(kicker),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 14)),),
+      if(kicker != null) Text(tr(kicker),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF6B7080),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 14)),),
       if(kicker != null) const SizedBox(height: 2,),
-      Text(tr(title),maxLines: 2,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, size),height: 1.12,letterSpacing: -0.5),),
+      Text(tr(title),maxLines: 2,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, size),height: 1.12,letterSpacing: -0.5),),
       if(subtitle != null) const SizedBox(height: 4,),
-      if(subtitle != null) Text(tr(subtitle),maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 14)),),
+      if(subtitle != null) Text(tr(subtitle),maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 14)),),
     ],
   );
 }

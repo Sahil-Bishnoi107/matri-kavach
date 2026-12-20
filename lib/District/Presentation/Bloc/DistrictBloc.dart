@@ -29,9 +29,13 @@ class DistrictBloc extends Bloc<DistrictEvents, DistrictStates>{
 
     on<SaveCheckinEvent>((event, emit) async {
       var res = await districtRepo.saveCheckin(event.checkin);
-      if(res.statusCode != 200){ emit(ErrorDistrictState()); return; }
+      if(res.statusCode != 200){
+        if(state is LoadedDistrictState){ emit(SaveFailedDistrictState(district: (state as LoadedDistrictState).district)); }
+        else{ emit(ErrorDistrictState()); }
+        return;
+      }
       DistrictData district = res.data;
-      emit(LoadedDistrictState(district: district));
+      emit(SavedCheckinDistrictState(district: district));
     },);
 
     on<SetFullEvent>((event, emit) async {

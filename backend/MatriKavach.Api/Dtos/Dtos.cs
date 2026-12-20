@@ -9,7 +9,7 @@ public record CheckinDto(string FacilityId, Dictionary<string, bool?> Items, int
 public record SaveCheckinRequest(string FacilityId, Dictionary<string, bool?> Items, int NursesOnDuty, Dictionary<string, int> BloodUnits, string By, string Source);
 public record SetFullRequest(bool IsFull);
 
-public record DistrictDto(string Name, PhcDto Phc, PatientDto Mother, List<FacilityDto> Facilities, List<AmbulanceDto> Ambulances, List<CheckinDto> Checkins, Dictionary<string, DateTime> FullAt, DateTime ServerNow);
+public record DistrictDto(string Name, PhcDto Phc, PatientDto Mother, List<FacilityDto> Facilities, List<AmbulanceDto> Ambulances, List<CheckinDto> Checkins, Dictionary<string, DateTime> FullAt, DateTime ServerNow, string? AlwaysReady);
 
 public record FacilityStatusDto(string FacilityId, string Status, List<string> Missing, int Eta, CheckinDto? Checkin);
 public record ProposalDto(bool Routed, FacilityStatusDto? Proposed, FacilityStatusDto? Backup, List<FacilityStatusDto> Skipped, FacilityStatusDto? Fallback);
@@ -25,3 +25,4 @@ public record CreateCaseRequest(string EmergencyId, PatientDto Patient);
 public record HospitalReplyRequest(string FacilityId, int Reply, int? Minutes);
 public record CloseCaseRequest(int Arrival, bool? EverythingReady, string? MissingItem, string? Outcome);
 public record FeedbackRequest(string Answer);
+public record ChooseRequest(string FacilityId);

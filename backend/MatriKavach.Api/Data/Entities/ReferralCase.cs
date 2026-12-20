@@ -38,7 +38,7 @@ public class ReferralCase
     public string? ConfirmedId { get; set; }
     public int? ReadyInMin { get; set; }
     public DateTime? Deadline { get; set; }
-    public string Stage { get; set; } = ""; // reply | call | district | ""
+    public string Stage { get; set; } = ""; // reply | call | choose | district | ""
     public string? AmbulanceId { get; set; }
     public bool Rerouted { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

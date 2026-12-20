@@ -31,6 +31,6 @@ class _CallTimerState extends State<CallTimer> {
   Widget build(BuildContext context) {
     int s = DateTime.now().difference(widget.connectedAt).inSeconds;
     String text = "${(s ~/ 60).toString().padLeft(2, "0")}:${(s % 60).toString().padLeft(2, "0")}";
-    return Text(text,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 16)),);
+    return Text(text,style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF6B7080),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 16)),);
   }
 }

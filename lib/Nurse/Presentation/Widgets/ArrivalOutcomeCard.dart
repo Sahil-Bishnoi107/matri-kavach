@@ -17,19 +17,20 @@ class ArrivalOutcomeCard extends StatefulWidget {
 class _ArrivalOutcomeCardState extends State<ArrivalOutcomeCard> {
   int? arrival;
   bool? ready;
+  bool notChecked = false;
   String? missing;
   String? outcome;
 
   @override
   Widget build(BuildContext context) {
-    bool canSubmit = arrival != null && (arrival != 1 || (ready != null && outcome != null && (ready == true || missing != null)));
+    bool canSubmit = arrival != null && (arrival != 1 || ((ready != null || notChecked) && outcome != null && (ready != false || missing != null)));
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.zero),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(tr("Close the loop"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
+          Text(tr("Close the loop"),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
           const SizedBox(height: 12,),
           _question(context, "Did she arrive?"),
           Wrap(spacing: 8,runSpacing: 8,children: [
@@ -40,8 +41,9 @@ class _ArrivalOutcomeCardState extends State<ArrivalOutcomeCard> {
           if(arrival == 1) const SizedBox(height: 14,),
           if(arrival == 1) _question(context, "Was everything ready?"),
           if(arrival == 1) Wrap(spacing: 8,runSpacing: 8,children: [
-            _option(context, "Yes", ready == true, () => setState(() { ready = true; missing = null; })),
-            _option(context, "No", ready == false, () => setState(() { ready = false; })),
+            _option(context, "Yes", ready == true, () => setState(() { ready = true; notChecked = false; missing = null; })),
+            _option(context, "No", ready == false, () => setState(() { ready = false; notChecked = false; })),
+            _option(context, "Not checked", notChecked, () => setState(() { ready = null; notChecked = true; missing = null; })),
           ],),
           if(arrival == 1 && ready == false) const SizedBox(height: 10,),
           if(arrival == 1 && ready == false) _question(context, "Which item was missing?"),
@@ -69,7 +71,7 @@ class _ArrivalOutcomeCardState extends State<ArrivalOutcomeCard> {
 Widget _question(BuildContext context,String text){
   return Padding(
     padding: const EdgeInsets.only(bottom: 8),
-    child: Text(tr(text),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF777777),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),),
+    child: Text(tr(text),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF777777),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),),
   );
 }
 
@@ -84,7 +86,7 @@ Widget _option(BuildContext context,String label,bool selected,VoidCallback onTa
         borderRadius: BorderRadius.zero,
         border: Border.all(color: selected ? const Color(0xFF2E3790) : const Color(0xFFE3E6F0)),
       ),
-      child: Text(tr(label),style: TextStyle(fontFamily: Fonts.urbanist,color: selected ? Colors.white : const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
+      child: Text(tr(label),style: TextStyle(fontFamily: Fonts.nunito,color: selected ? Colors.white : const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
     ),
   );
 }

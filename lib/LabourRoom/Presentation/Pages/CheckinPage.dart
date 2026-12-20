@@ -28,6 +28,7 @@ class _CheckinPageState extends State<CheckinPage> {
   Map<String, int> units = {};
   Set<String> changed = {};
   String source = "tap";
+  bool saving = false;
   late Facility facility;
 
   @override
@@ -54,10 +55,12 @@ class _CheckinPageState extends State<CheckinPage> {
     double width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: const Color(0xFFFFFFFF),
-      body: PageFrame(
+      body: BlocListener<DistrictBloc, DistrictStates>(
+        listener: _onDistrictState,
+        child: PageFrame(
         title: "Shift check-in",
         subtitle: facility.name,
-        bottom: BigButton(label: "Confirm check-in",color: const Color(0xFF2E3790),icon: Icons.check_circle_rounded,onTap: _onConfirm,),
+        bottom: BigButton(label: saving ? "Saving..." : "Confirm check-in",color: const Color(0xFF2E3790),icon: Icons.check_circle_rounded,onTap: saving ? null : _onConfirm,),
         child: SingleChildScrollView(
                 padding: EdgeInsets.symmetric(horizontal: width*0.04),
                 child: Column(
@@ -71,11 +74,12 @@ class _CheckinPageState extends State<CheckinPage> {
                     SizedBox(height: height*0.015,),
                     _bloodGrid(context, units, _onUnits),
                     SizedBox(height: height*0.015,),
-                    Text(tr(Checklists.signedBy),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF777777),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 11)),),
+                    Text(tr(Checklists.signedBy),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF777777),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 11)),),
                     SizedBox(height: height*0.02,),
                   ],
                 ),
               ),
+        ),
       ),
     );
   }
@@ -117,12 +121,24 @@ class _CheckinPageState extends State<CheckinPage> {
     if(res.confirmed){_onConfirm();}
   }
 
+  // a zero is kept: "0 units of B+" is an answer, not a missing one
   void _onConfirm(){
-    Map<String, int> cleanUnits = {};
-    units.forEach((g, n){ if(n > 0){cleanUnits[g] = n;} });
+    Map<String, int> cleanUnits = Map<String, int>.from(units);
     Checkin c = Checkin(facilityId: widget.facilityId,items: Map<String, bool?>.from(items),nursesOnDuty: nurses,bloodUnits: cleanUnits,time: DateTime.now(),by: facility.inCharge,source: source);
+    setState(() {saving = true;});
     BlocProvider.of<DistrictBloc>(context).add(SaveCheckinEvent(checkin: c));
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(nurses < 2 ? tr("Check-in saved. Fewer than 2 nurses: district alerted.") : tr("Check-in saved. Unanswered items count as No."))));
+  }
+
+  // "saved" only once the server has it
+  void _onDistrictState(BuildContext context,DistrictStates state){
+    if(!saving){return;}
+    if(state is SaveFailedDistrictState){
+      setState(() {saving = false;});
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr("Could not save the check-in. Check the internet and try again."))));
+      return;
+    }
+    if(state is! SavedCheckinDistrictState){return;}
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(nurses < 2 ? tr("Check-in saved. Fewer than 2 nurses: tell the district officer.") : tr("Check-in saved. Unanswered items count as No."))));
     Navigator.pop(context);
   }
 }
@@ -154,9 +170,9 @@ Widget _micCard(double height,double width,BuildContext context,VoidCallback onT
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(tr("Speak the shift note"),style: TextStyle(fontFamily: Fonts.urbanist,color: Colors.white,fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 20)),),
+                      Text(tr("Speak the shift note"),style: TextStyle(fontFamily: Fonts.outfit,color: Colors.white,fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 20)),),
                       const SizedBox(height: 2,),
-                      Text(tr("Hindi, English or mixed"),style: TextStyle(fontFamily: Fonts.urbanist,color: Colors.white.withValues(alpha: 0.9),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),),
+                      Text(tr("Hindi, English or mixed"),style: TextStyle(fontFamily: Fonts.nunito,color: Colors.white.withValues(alpha: 0.9),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),),
                     ],
                   ),
                 ),
@@ -175,7 +191,7 @@ Widget _group(BuildContext context,String group,Map<String, bool?> items,Set<Str
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(tr(group),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
+        Text(tr(group),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
         const SizedBox(height: 8,),
         Container(
           decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.zero),
@@ -203,9 +219,9 @@ Widget _itemRow(BuildContext context,ChecklistItem it,bool? value,bool isChanged
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(tr(it.label),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13),height: 1.3),),
-              if(value == null) Text(tr("Not answered · counts as No"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF2E3790),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 10)),),
-              if(isChanged) Text(tr("Changed by voice"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 10)),),
+              Text(tr(it.label),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF333333),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13),height: 1.3),),
+              if(value == null) Text(tr("Not answered · counts as No"),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF2E3790),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 10)),),
+              if(isChanged) Text(tr("Changed by voice"),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 10)),),
             ],
           ),
         ),
@@ -230,7 +246,7 @@ Widget _toggle(BuildContext context,String label,bool selected,Color color,VoidC
         borderRadius: BorderRadius.zero,
         border: Border.all(color: selected ? color : const Color(0xFFD7D7D7)),
       ),
-      child: Text(tr(label),style: TextStyle(fontFamily: Fonts.urbanist,color: selected ? Colors.white : const Color(0xFF777777),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 12)),),
+      child: Text(tr(label),style: TextStyle(fontFamily: Fonts.nunito,color: selected ? Colors.white : const Color(0xFF777777),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 12)),),
     ),
   );
 }
@@ -245,8 +261,8 @@ Widget _nursesRow(BuildContext context,int nurses,void Function(int) onNurses){
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(tr("Nurses on duty"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 14)),),
-              if(nurses < 2) Text(tr("Fewer than 2 alerts the district"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF2E3790),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 11)),),
+              Text(tr("Nurses on duty"),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 14)),),
+              if(nurses < 2) Text(tr("Fewer than 2 alerts the district"),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF2E3790),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 11)),),
             ],
           ),
         ),
@@ -263,7 +279,7 @@ Widget _bloodGrid(BuildContext context,Map<String, int> units,void Function(Stri
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(tr("Blood units per group"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 14)),),
+        Text(tr("Blood units per group"),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 14)),),
         const SizedBox(height: 10,),
         GridView.count(
           crossAxisCount: 2,
@@ -277,7 +293,7 @@ Widget _bloodGrid(BuildContext context,Map<String, int> units,void Function(Stri
               decoration: BoxDecoration(color: const Color(0xFFFFFFFF),borderRadius: BorderRadius.zero),
               child: Row(
                 children: [
-                  Expanded(child: Text(tr(g),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 14)),)),
+                  Expanded(child: Text(tr(g),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 14)),)),
                   _stepper(context, units[g] ?? 0, () => onUnits(g, -1), () => onUnits(g, 1)),
                 ],
               ),
@@ -294,7 +310,7 @@ Widget _stepper(BuildContext context,int value,VoidCallback onMinus,VoidCallback
     mainAxisSize: MainAxisSize.min,
     children: [
       InkWell(onTap: onMinus,child: Container(height: 30,width: 30,decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.zero,border: Border.all(color: const Color(0xFFD7D7D7))),child: const Icon(Icons.remove_rounded,size: 16,color: Color(0xFF333333)),)),
-      SizedBox(width: 30,child: Text("$value",textAlign: TextAlign.center,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 14)),)),
+      SizedBox(width: 30,child: Text("$value",textAlign: TextAlign.center,style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 14)),)),
       InkWell(onTap: onPlus,child: Container(height: 30,width: 30,decoration: BoxDecoration(color: Colors.white,borderRadius: BorderRadius.zero,border: Border.all(color: const Color(0xFFD7D7D7))),child: const Icon(Icons.add_rounded,size: 16,color: Color(0xFF333333)),)),
     ],
   );

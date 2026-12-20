@@ -178,9 +178,9 @@ class FxLayer extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(fx.step.value,style: const TextStyle(fontFamily: "Urbanist",color: Color(0xFFFBBF24),fontWeight: FontWeight.w700,fontSize: 13,letterSpacing: 1),),
+                          Text(fx.step.value,style: const TextStyle(fontFamily: "Nunito",color: Color(0xFFFBBF24),fontWeight: FontWeight.w700,fontSize: 13,letterSpacing: 1),),
                           const SizedBox(height: 4,),
-                          Text(text ?? "",style: const TextStyle(fontFamily: "Urbanist",color: Colors.white,fontWeight: FontWeight.w600,fontSize: 18,height: 1.3),),
+                          Text(text ?? "",style: const TextStyle(fontFamily: "Outfit",color: Colors.white,fontWeight: FontWeight.w600,fontSize: 18,height: 1.3),),
                         ],
                       ),
                     ),

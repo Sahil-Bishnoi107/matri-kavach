@@ -40,6 +40,6 @@ Widget _side(BuildContext context,String text,bool active){
     width: 32,
     alignment: Alignment.center,
     color: active ? const Color(0xFF2E3790) : Colors.transparent,
-    child: Text(text,style: TextStyle(fontFamily: Fonts.urbanist,color: active ? Colors.white : const Color(0xFF6B7080),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 12)),),
+    child: Text(text,style: TextStyle(fontFamily: Fonts.nunito,color: active ? Colors.white : const Color(0xFF6B7080),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 12)),),
   );
 }

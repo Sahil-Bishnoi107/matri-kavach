@@ -27,7 +27,7 @@ class CallButton extends StatelessWidget {
           children: [
             Icon(Icons.call_rounded,color: const Color(0xFF2E3790),size: Responsive.icon(context, 22),),
             const SizedBox(width: 12,),
-            Expanded(child: Text(tr("Call over the internet"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),)),
+            Expanded(child: Text(tr("Call over the internet"),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),)),
             Icon(Icons.chevron_right_rounded,color: const Color(0xFF9096AD),size: Responsive.icon(context, 22),),
           ],
         ),
@@ -49,9 +49,9 @@ class CallButton extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(tr("Who do you want to call?"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 19)),),
+                Text(tr("Who do you want to call?"),style: TextStyle(fontFamily: Fonts.outfit,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 19)),),
                 const SizedBox(height: 4,),
-                Text(tr("Only people with the app open can be reached."),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 12)),),
+                Text(tr("Only people with the app open can be reached."),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 12)),),
                 const SizedBox(height: 10,),
                 FutureBuilder(
                   future: sl<CallRepo>().getParties(),
@@ -60,7 +60,7 @@ class CallButton extends StatelessWidget {
                       return const Padding(padding: EdgeInsets.all(24),child: Center(child: CircularProgressIndicator(color: Color(0xFF2E3790))));
                     }
                     if (snap.data == null || snap.data!.statusCode != 200) {
-                      return Padding(padding: const EdgeInsets.symmetric(vertical: 20),child: Text(tr("Could not load the list"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontSize: Responsive.font(context, 14)),));
+                      return Padding(padding: const EdgeInsets.symmetric(vertical: 20),child: Text(tr("Could not load the list"),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF6B7080),fontSize: Responsive.font(context, 14)),));
                     }
                     List<CallParty> parties = (snap.data!.data as List<CallParty>).where((p) => p.key != party).toList();
                     return Column(
@@ -92,8 +92,8 @@ Widget _partyRow(BuildContext context,CallParty p,VoidCallback onTap){
       decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFEDEFF5)))),
       child: Row(
         children: [
-          Expanded(child: Text(tr(p.name),style: TextStyle(fontFamily: Fonts.urbanist,color: p.online ? const Color(0xFF1B1F4B) : const Color(0xFF9096AD),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),)),
-          Text(p.online ? tr("Online") : tr("Not open"),style: TextStyle(fontFamily: Fonts.urbanist,color: p.online ? const Color(0xFF15803D) : const Color(0xFF9096AD),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),),
+          Expanded(child: Text(tr(p.name),style: TextStyle(fontFamily: Fonts.nunito,color: p.online ? const Color(0xFF1B1F4B) : const Color(0xFF9096AD),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),)),
+          Text(p.online ? tr("Online") : tr("Not open"),style: TextStyle(fontFamily: Fonts.nunito,color: p.online ? const Color(0xFF15803D) : const Color(0xFF9096AD),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),),
         ],
       ),
     ),

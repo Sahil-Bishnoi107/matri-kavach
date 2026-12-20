@@ -42,7 +42,7 @@ class _PickEmergencyPageState extends State<PickEmergencyPage> {
               SizedBox(height: height*0.016,),
               _otherRow(context, other, _onOther),
               SizedBox(height: height*0.02,),
-              Center(child: Text(tr(Checklists.signedBy),textAlign: TextAlign.center,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 11)),)),
+              Center(child: Text(tr(Checklists.signedBy),textAlign: TextAlign.center,style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 11)),)),
               SizedBox(height: height*0.02,),
             ],
           ),
@@ -57,7 +57,7 @@ class _PickEmergencyPageState extends State<PickEmergencyPage> {
       children: [
         if(picked != null || other) Padding(
           padding: const EdgeInsets.only(bottom: 10),
-          child: Text(other ? tr("We will not route this one") : needs,textAlign: TextAlign.center,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
+          child: Text(other ? tr("We will not route this one") : needs,textAlign: TextAlign.center,style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
         ),
         BigButton(label: other ? "Call the doctor on duty" : "Continue",color: const Color(0xFFC73E3E),trailingSvg: other ? null : "assets/svg/ic_arrow_white.svg",onTap: (picked == null && !other) ? null : (other ? _onCallDoctor : _onContinue),),
       ],
@@ -83,14 +83,14 @@ class _PickEmergencyPageState extends State<PickEmergencyPage> {
         backgroundColor: Colors.white,
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         icon: SvgPicture.asset("assets/svg/em_other.svg",height: 44,),
-        title: Text(tr("Call the doctor now"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 18)),),
-        content: Text(tr("Other emergencies are never routed by the app. Speak to the doctor on call first."),textAlign: TextAlign.center,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),),
+        title: Text(tr("Call the doctor now"),style: TextStyle(fontFamily: Fonts.outfit,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 18)),),
+        content: Text(tr("Other emergencies are never routed by the app. Speak to the doctor on call first."),textAlign: TextAlign.center,style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),),
         actions: [
           InkWell(
             onTap: () => Navigator.pop(ctx),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 8),
-              child: Text(tr("OK"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 14)),),
+              child: Text(tr("OK"),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 14)),),
             ),
           ),
         ],
@@ -128,7 +128,7 @@ Widget _tile(BuildContext context,Emergency e,double size,bool selected,VoidCall
             child: Center(child: SvgPicture.asset(e.svg,height: 40,)),
           ),
           const Spacer(),
-          Text(tr(e.label),maxLines: 2,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.urbanist,color: text,fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 16),height: 1.15),),
+          Text(tr(e.label),maxLines: 2,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.nunito,color: text,fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 16),height: 1.15),),
           const SizedBox(height: 2,),
           Text(tr(e.hindi),maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(color: sub,fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 12)),),
         ],
@@ -148,7 +148,7 @@ Widget _otherRow(BuildContext context,bool selected,VoidCallback onTap){
         children: [
           SvgPicture.asset("assets/svg/ic_phone.svg",height: 18,colorFilter: ColorFilter.mode(selected ? const Color(0xFF2E3790) : const Color(0xFF4A5090), BlendMode.srcIn),),
           const SizedBox(width: 10,),
-          Flexible(child: Text("${tr("Something else?")} ${tr("Call the doctor first")}",maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.urbanist,color: selected ? const Color(0xFF2E3790) : const Color(0xFF4A5090),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),)),
+          Flexible(child: Text("${tr("Something else?")} ${tr("Call the doctor first")}",maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.nunito,color: selected ? const Color(0xFF2E3790) : const Color(0xFF4A5090),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),)),
         ],
       ),
     ),

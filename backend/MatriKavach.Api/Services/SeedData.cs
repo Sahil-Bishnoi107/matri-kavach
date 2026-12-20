@@ -29,13 +29,12 @@ public static class SeedData
         Seed("gmc_rajnagar", [], 8, Checklists.BloodGroups.ToDictionary(g => g, _ => 10), "Duty registrar"),
     ];
 
-    // one hospital that is always checked in with everything, so a referral can be tested at any hour.
-    // Set Testing:AlwaysReady (env Testing__AlwaysReady) to another facility id, or to "none" to turn it off.
+    // demo setting, off by default: one hospital that is always checked in with everything, so a referral can be
+    // shown at any hour. Turn it on with Testing:AlwaysReady (env Testing__AlwaysReady) set to a facility id, e.g. sdh_kheri.
     public static string? AlwaysReadyId(IConfiguration? config)
     {
-        if (config == null) return null;
-        string id = config["Testing:AlwaysReady"] ?? "sdh_kheri";
-        return id == "none" || id == "" ? null : id;
+        string? id = config?["Testing:AlwaysReady"];
+        return string.IsNullOrWhiteSpace(id) || id == "none" ? null : id;
     }
 
     // swaps in a check-in that is always 5 minutes old, with every item yes and 10 units of every blood group

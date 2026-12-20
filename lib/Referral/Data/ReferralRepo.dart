@@ -43,6 +43,10 @@ class ReferralRepo{
     return _post("/cases/$caseId/reply", {"facilityId": facilityId,"reply": reply,"minutes": minutes});
   }
 
+  Future<ApiResponse> chooseHospital(String caseId,String facilityId)async{
+    return _post("/cases/$caseId/choose", {"facilityId": facilityId});
+  }
+
   Future<ApiResponse> cancelCase(String caseId)async{
     return _post("/cases/$caseId/cancel", null);
   }

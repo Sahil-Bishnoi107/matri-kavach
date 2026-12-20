@@ -12,6 +12,7 @@ import 'package:matri_kavach/Helpers/Lang.dart';
 import 'package:matri_kavach/Helpers/Responsive.dart';
 import 'package:matri_kavach/LabourRoom/Presentation/Pages/LabourHomePage.dart';
 import 'package:matri_kavach/Language/Presentation/Widgets/LangSwitch.dart';
+import 'package:matri_kavach/Networking/Url.dart';
 import 'package:matri_kavach/Nurse/Presentation/Pages/NurseHomePage.dart';
 
 class LoginPage extends StatefulWidget {
@@ -70,6 +71,8 @@ class _LoginPageState extends State<LoginPage> {
                                 LoginCard(phoneController: phoneController,passwordController: passwordController,passwordFocus: passwordFocus,showPassword: showPassword,error: shown,loading: loading,onSignIn: _onSignIn,onTogglePassword: _onTogglePassword,),
                                 SizedBox(height: height*0.025,),
                                 _helpLine(context),
+                                SizedBox(height: height*0.02,),
+                                _buildLine(context),
                                 SizedBox(height: height*0.03,),
                               ],
                             ),
@@ -141,8 +144,8 @@ Widget _topRow(double width,BuildContext context){
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text("Kavach",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 20),height: 1,letterSpacing: -0.4),),
-            Text(tr("for mothers"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12),height: 1.1),),
+            Text("Kavach",style: TextStyle(fontFamily: Fonts.outfit,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 20),height: 1,letterSpacing: -0.4),),
+            Text(tr("for mothers"),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12),height: 1.1),),
           ],
         ),
         const Spacer(),
@@ -156,13 +159,18 @@ Widget _title(double width,BuildContext context){
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(tr("Sign in"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 34),letterSpacing: -0.6,height: 1.1),),
+      Text(tr("Sign in"),style: TextStyle(fontFamily: Fonts.outfit,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 34),letterSpacing: -0.6,height: 1.1),),
       const SizedBox(height: 6,),
-      SizedBox(width: width*0.55,child: Text(tr("Use the phone number and password your district office gave you."),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF4A5090),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 14),height: 1.35),)),
+      SizedBox(width: width*0.55,child: Text(tr("Use the phone number and password your district office gave you."),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF4A5090),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 14),height: 1.35),)),
     ],
   );
 }
 
+// which app build and which server this is, so a screen recording can be matched to the code
+Widget _buildLine(BuildContext context){
+  return Center(child: Text("v$appVersion · $buildRef · ${Uri.parse(apiUrl).host}",style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF9096AD),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 11)),));
+}
+
 Widget _helpLine(BuildContext context){
-  return Center(child: Text(tr("Forgot your password? Ask the district office to reset it."),textAlign: TextAlign.center,style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 12)),));
+  return Center(child: Text(tr("Forgot your password? Ask the district office to reset it."),textAlign: TextAlign.center,style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 12)),));
 }

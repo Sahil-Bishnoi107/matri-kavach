@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:matri_kavach/Auth/Presentation/Pages/LoginPage.dart';
+import 'package:matri_kavach/Auth/Presentation/Widgets/SignOutButton.dart';
 import 'package:matri_kavach/Call/Presentation/Widgets/CallButton.dart';
 import 'package:matri_kavach/Call/Presentation/Widgets/CallScope.dart';
 import 'package:matri_kavach/Common/Widgets/BigButton.dart';
@@ -67,7 +67,7 @@ class _DriverPageState extends State<DriverPage> {
   }
 
   void _onLogout(){
-    logOut(context);
+    confirmSignOut(context);
   }
 
   Future<void> _openMaps(double fromLat,double fromLng,double toLat,double toLng)async{
@@ -88,9 +88,9 @@ Widget _noJob(double height,BuildContext context){
       children: [
         CircleAvatar(radius: 40,backgroundColor: const Color(0xFF2E3790).withValues(alpha: 0.12),child: Icon(Icons.airport_shuttle_rounded,color: const Color(0xFF2E3790),size: Responsive.icon(context, 38),),),
         SizedBox(height: height*0.02,),
-        Text(tr("No job right now"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 18)),),
+        Text(tr("No job right now"),style: TextStyle(fontFamily: Fonts.outfit,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 18)),),
         const SizedBox(height: 4,),
-        Text(tr("A new pickup shows up here as soon as it is sent."),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF777777),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),),
+        Text(tr("A new pickup shows up here as soon as it is sent."),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF777777),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),),
       ],
     ),
   );
@@ -112,7 +112,7 @@ Widget _jobCard(double height,double width,BuildContext context,ReferralCase c,D
             children: [
               Icon(Icons.turn_right_rounded,color: Colors.white,size: Responsive.icon(context, 28),),
               const SizedBox(width: 10,),
-              Expanded(child: Text(trf("TURN: new hospital {0}", [dest.name]),style: TextStyle(fontFamily: Fonts.urbanist,color: Colors.white,fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 17)),)),
+              Expanded(child: Text(trf("TURN: new hospital {0}", [dest.name]),style: TextStyle(fontFamily: Fonts.nunito,color: Colors.white,fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 17)),)),
             ],
           ),
         ),
@@ -121,13 +121,13 @@ Widget _jobCard(double height,double width,BuildContext context,ReferralCase c,D
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text("$amb · ${c.id}",style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF777777),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),),
+              Text("$amb · ${c.id}",style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF777777),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),),
               SizedBox(height: height*0.015,),
               _stop(context, Icons.trip_origin_rounded, const Color(0xFF2E3790), "Pick up", d.phc.name),
               Container(margin: const EdgeInsets.only(left: 11),height: 22,width: 2,color: const Color(0xFFD7D7D7),),
               _stop(context, Icons.location_on_rounded, const Color(0xFF2E3790), "Take her to", dest.name),
               SizedBox(height: height*0.015,),
-              Text(trf(c.confirmedId != null ? "{0} km · about {1} min · hospital confirmed" : "{0} km · about {1} min · hospital confirming", [dest.km.toStringAsFixed(0), RoutingEngine.eta(dest.km)]),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),),
+              Text(trf(c.confirmedId != null ? "{0} km · about {1} min · hospital confirmed" : "{0} km · about {1} min · hospital confirming", [dest.km.toStringAsFixed(0), RoutingEngine.eta(dest.km)]),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF333333),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),),
               SizedBox(height: height*0.018,),
               BigButton(label: "Open in Maps",color: const Color(0xFF2E3790),icon: Icons.navigation_rounded,onTap: () => onMaps(d.phc.lat, d.phc.lng, dest.lat, dest.lng),),
             ],
@@ -146,8 +146,8 @@ Widget _stop(BuildContext context,IconData icon,Color color,String label,String 
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(tr(label),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF777777),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 11)),),
-          Text(tr(place),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 17)),),
+          Text(tr(label),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF777777),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 11)),),
+          Text(tr(place),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF333333),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 17)),),
         ],
       ),
     ],

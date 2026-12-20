@@ -153,9 +153,9 @@ Widget _emergencyBanner(BuildContext context,Emergency e){
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(tr("Emergency"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),),
-              Text(tr(e.label),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
-              Text(trf("Needs: {0}", [e.requires.map((i) => tr(Checklists.item(i).short)).join(", ")]),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 11),height: 1.35),),
+              Text(tr("Emergency"),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF6B7080),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),),
+              Text(tr(e.label),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
+              Text(trf("Needs: {0}", [e.requires.map((i) => tr(Checklists.item(i).short)).join(", ")]),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 11),height: 1.35),),
             ],
           ),
         ),
@@ -173,7 +173,7 @@ Widget _safetyNote(BuildContext context,String note){
       children: [
         Icon(Icons.warning_amber_rounded,color: const Color(0xFF2E3790),size: Responsive.icon(context, 18),),
         const SizedBox(width: 8,),
-        Expanded(child: Text(tr(note),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFFC73E3E),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),)),
+        Expanded(child: Text(tr(note),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFFC73E3E),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),)),
       ],
     ),
   );
@@ -182,7 +182,7 @@ Widget _safetyNote(BuildContext context,String note){
 Widget _label(BuildContext context,String text){
   return Padding(
     padding: const EdgeInsets.only(bottom: 6),
-    child: Text(tr(text),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
+    child: Text(tr(text),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
   );
 }
 
@@ -190,7 +190,7 @@ Widget _field(BuildContext context,TextEditingController controller,TextInputTyp
   return TextField(
     controller: controller,
     keyboardType: type,
-    style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 15)),
+    style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 15)),
     decoration: InputDecoration(
       isDense: true,
       filled: true,
@@ -216,7 +216,7 @@ Widget _chip(BuildContext context,String label,bool selected,VoidCallback onTap)
         borderRadius: BorderRadius.zero,
         border: Border.all(color: selected ? const Color(0xFF2E3790) : const Color(0xFFD9DCEA)),
       ),
-      child: Text(tr(label),style: TextStyle(fontFamily: Fonts.urbanist,color: selected ? Colors.white : const Color(0xFF4A5090),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 14)),),
+      child: Text(tr(label),style: TextStyle(fontFamily: Fonts.nunito,color: selected ? Colors.white : const Color(0xFF4A5090),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 14)),),
     ),
   );
 }

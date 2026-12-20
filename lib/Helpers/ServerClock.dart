@@ -11,8 +11,9 @@ class ServerClock{
     return DateTime.now().add(offset);
   }
 
+  // server times stay in the server's clock, the same clock as now(), so countdowns compare like with like
   static DateTime parse(String s){
-    return DateTime.parse(s).subtract(offset).toLocal();
+    return DateTime.parse(s).toLocal();
   }
 
   static DateTime? parseOrNull(String? s){

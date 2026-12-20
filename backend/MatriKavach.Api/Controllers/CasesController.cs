@@ -38,6 +38,10 @@ public class CasesController(ReferralService referrals, IConfiguration config) :
         return await Run(code, id => referrals.Reply(id, req));
     }
 
+    // the nurse picks when the first choice is slower than the held backup
+    [HttpPost("{code}/choose")]
+    public async Task<IActionResult> Choose(string code, ChooseRequest req) => await Run(code, id => referrals.Choose(id, req.FacilityId));
+
     [HttpPost("{code}/cancel")]
     public async Task<IActionResult> Cancel(string code) => await Run(code, referrals.Cancel);
 

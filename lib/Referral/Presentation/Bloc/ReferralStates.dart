@@ -18,4 +18,18 @@ class LoadedReferralState extends ReferralStates{
   }
 }
 
+// a tap reached the server and was saved
+class ActionDoneReferralState extends LoadedReferralState{
+  String caseId;
+  String action;
+  ActionDoneReferralState({required super.cases,required super.lastCreatedId,required super.now,required this.caseId,required this.action});
+}
+
+// a tap did not reach the server; the screen keeps what it had
+class ActionFailedReferralState extends LoadedReferralState{
+  String caseId;
+  String action;
+  ActionFailedReferralState({required super.cases,required super.lastCreatedId,required super.now,required this.caseId,required this.action});
+}
+
 class ErrorReferralState extends ReferralStates{}

@@ -47,6 +47,20 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
 
     IQueryable<ReferralCase> Cases() => db.Cases.Include(c => c.Events);
 
+    // a hospital's state right now, for re-checking a proposal or a held backup before acting on it
+    static FacilityStatus StatusOf(District d, ReferralCase c, string facilityId, DateTime now)
+    {
+        d.Checkins.TryGetValue(facilityId, out var ck);
+        DateTime? full = d.FullAt.TryGetValue(facilityId, out var fa) ? fa : null;
+        return RoutingEngine.Status(d.Facility(facilityId), ck, full, Checklists.Emergency(c.EmergencyId)!, c.PatientBloodGroup, now);
+    }
+
+    // minutes until she can be treated there: the drive, or the hospital's "ready in", whichever is longer
+    static int TreatIn(District d, string facilityId, int? readyIn) => Math.Max(RoutingEngine.Eta(d.Facility(facilityId).Km), readyIn ?? 0);
+
+    static bool SameTarget(ProposalDto a, ProposalDto b)
+        => a.Proposed?.FacilityId == b.Proposed?.FacilityId && a.Backup?.FacilityId == b.Backup?.FacilityId && a.Fallback?.FacilityId == b.Fallback?.FacilityId;
+
     public async Task<CasesDto> List()
     {
         var cases = await Cases().AsNoTracking().OrderByDescending(c => c.Id).ToListAsync();
@@ -127,11 +141,33 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
         if (proposal == null || c.Status != CaseStatus.Proposed) return c.ToDto();
         var d = await Load();
         var now = DateTime.UtcNow;
-        var busy = await db.Cases.CountAsync(o => o.AmbulanceId != null && o.Status != CaseStatus.Closed && o.Status != CaseStatus.Discharged && o.Status != CaseStatus.NotArrived && o.Status != CaseStatus.Cancelled);
-        var amb = d.Ambulances[busy % d.Ambulances.Count];
-        c.AmbulanceId = amb.Id;
+        // things may have changed since the proposal (a hospital pressed FULL, a check-in ran out): check again before sending
+        var fresh = Propose(d, c, Checklists.Emergency(c.EmergencyId)!, now);
+        var freshDto = fresh.ToDto();
+        if (!SameTarget(proposal, freshDto))
+        {
+            var was = proposal.Proposed?.FacilityId ?? proposal.Fallback?.FacilityId;
+            c.ProposalJson = freshDto.ToJson();
+            c.Log(now, "Engine", "PROPOSAL_CHANGED", $"Not sent: {(was != null ? $"{d.Name(was)} is {StatusOf(d, c, was, now).Reason(c.PatientBloodGroup)}" : "the hospitals changed")}. The proposal was updated. Check it and press SEND again.");
+            LogProposal(c, fresh, now);
+            await db.SaveChangesAsync();
+            return c.ToDto();
+        }
+        proposal = freshDto;
+        // an ambulance already on an open case is never sent again
+        var busy = await db.Cases.Where(o => o.Id != c.Id && o.AmbulanceId != null && o.Status != CaseStatus.Closed && o.Status != CaseStatus.Discharged && o.Status != CaseStatus.NotArrived && o.Status != CaseStatus.Cancelled && o.Status != CaseStatus.Transferred).Select(o => o.AmbulanceId).ToListAsync();
+        var amb = d.Ambulances.FirstOrDefault(a => !busy.Contains(a.Id));
         c.SentAt = now;
-        c.Log(now, $"Nurse {d.Phc.Nurse}", "SENT", $"SEND pressed. {amb.Name} dispatched to {d.Phc.Name} at once.");
+        if (amb != null)
+        {
+            c.AmbulanceId = amb.Id;
+            c.Log(now, $"Nurse {d.Phc.Nurse}", "SENT", $"SEND pressed. {amb.Name} dispatched to {d.Phc.Name} at once.");
+        }
+        else
+        {
+            c.Log(now, $"Nurse {d.Phc.Nurse}", "SENT", "SEND pressed. No 108 ambulance is free: all are on other cases.");
+            c.Log(now, "System", "DISTRICT", $"Recorded, not sent: district officer to be told there is no free ambulance for case {c.Code}. Call 108 control.");
+        }
         if (proposal.Proposed != null)
         {
             c.Status = CaseStatus.Sent;
@@ -165,7 +201,7 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
         c.Deadline = now + ReplyWindow;
         c.Stage = "reply";
         c.Log(now, "System", "ESCALATED", $"Nobody ready. {d.Name(fallbackId)} asked as fallback; it must say yes too.");
-        c.Log(now, "System", "DISTRICT", $"District officer alerted: case {c.Code} (no patient name).");
+        c.Log(now, "System", "DISTRICT", $"Recorded, not sent: district officer to be told about case {c.Code} (no patient name).");
     }
 
     public async Task<CaseDto?> Reply(int id, HospitalReplyRequest req)
@@ -185,17 +221,30 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
             {
                 c.Deadline = null;
                 c.Stage = "district";
-                c.Log(now, "System", "DISTRICT", $"Fallback said no. District officer and doctors decide now (case {c.Code}).");
+                c.Log(now, "System", "DISTRICT", $"Fallback said no. Call the district officer and doctors now (case {c.Code}).");
             }
         }
         else if (req.FacilityId == c.PrimaryId)
         {
-            if (req.Reply != 3) Confirm(c, d, req.FacilityId, req.Minutes, now);
-            else PrimaryFailed(c, d, now);
+            if (req.Reply == 3) PrimaryFailed(c, d, now);
+            else if (c.Stage == "choose") { }
+            else if (c.BackupHeld && c.BackupId != null && StatusOf(d, c, c.BackupId, now).IsReady && TreatIn(d, c.BackupId, c.BackupMinutes) < TreatIn(d, req.FacilityId, req.Minutes))
+            {
+                // the held backup could treat her sooner: both stay held and the nurse picks, the app never picks for her
+                c.ReadyInMin = req.Minutes;
+                c.Deadline = null;
+                c.Stage = "choose";
+                c.Log(now, "Engine", "CHOOSE", $"{d.Name(req.FacilityId)} can treat her in about {TreatIn(d, req.FacilityId, req.Minutes)} min, {d.Name(c.BackupId)} in about {TreatIn(d, c.BackupId, c.BackupMinutes)} min. Both are held. The nurse chooses.");
+            }
+            else Confirm(c, d, req.FacilityId, req.Minutes, now);
         }
         else if (req.FacilityId == c.BackupId)
         {
-            if (req.Reply != 3)
+            if (c.Stage == "choose")
+            {
+                if (req.Reply == 3) Confirm(c, d, c.PrimaryId!, c.ReadyInMin, now);
+            }
+            else if (req.Reply != 3)
             {
                 c.BackupHeld = true;
                 c.BackupMinutes = req.Minutes;
@@ -208,6 +257,32 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
                 AskNewBackup(c, d, now);
             }
         }
+        await db.SaveChangesAsync();
+        return c.ToDto();
+    }
+
+    // the nurse's pick when the first choice is slower than the held backup
+    public async Task<CaseDto?> Choose(int id, string facilityId)
+    {
+        var c = await Cases().FirstOrDefaultAsync(x => x.Id == id);
+        if (c == null) return null;
+        if (c.Stage != "choose" || (facilityId != c.PrimaryId && facilityId != c.BackupId)) return c.ToDto();
+        var d = await Load();
+        var now = DateTime.UtcNow;
+        if (!StatusOf(d, c, facilityId, now).IsReady)
+        {
+            c.Log(now, "Engine", "NOT_CHOSEN", $"Not sent: {d.Name(facilityId)} is {StatusOf(d, c, facilityId, now).Reason(c.PatientBloodGroup)} now. Choose again or call the labour room.");
+            if (facilityId == c.BackupId) { c.BackupId = null; c.BackupHeld = false; }
+            await db.SaveChangesAsync();
+            return c.ToDto();
+        }
+        c.Log(now, $"Nurse {d.Phc.Nurse}", "CHOSEN", $"Nurse chose {d.Name(facilityId)}.");
+        if (facilityId == c.BackupId)
+        {
+            c.Log(now, "System", "CANCELLED", $"{d.Name(c.PrimaryId)} released.");
+            Confirm(c, d, facilityId, c.BackupMinutes, now);
+        }
+        else Confirm(c, d, facilityId, c.ReadyInMin, now);
         await db.SaveChangesAsync();
         return c.ToDto();
     }
@@ -226,9 +301,9 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
         c.Stage = "";
         c.Log(now, "System", "CONFIRMED", $"{d.Name(facilityId)} confirmed{(minutes != null ? $", ready in {minutes} min" : ": ALL READY")}.");
         if (em.NeedsBlood && c.PatientBloodGroup != null)
-            c.Log(now, "Blood bank", "BLOOD", $"{c.PatientBloodGroup} for {d.Name(facilityId)}. Arranged under JSSK. Hold one unit for 60 min. Do not ask the family for blood.");
-        c.Log(now, "System", "FAMILY", $"Family told: {d.Name(facilityId)}, about {RoutingEngine.Eta(d.Facility(facilityId).Km)} minutes. Bring the MCP card and Aadhaar.");
-        c.Log(now, "System", "DOCTOR", "Doctor on call got a facts-only summary (expires in 2 hours).");
+            c.Log(now, "Blood bank", "BLOOD", $"Recorded, not sent: blood bank to hold one {c.PatientBloodGroup} unit for {d.Name(facilityId)} for 60 min under JSSK. Call the blood bank to confirm. Do not ask the family for blood.");
+        c.Log(now, "System", "FAMILY", $"Recorded, not sent: tell the family {d.Name(facilityId)}, about {RoutingEngine.Eta(d.Facility(facilityId).Km)} minutes. Bring the MCP card and Aadhaar.");
+        c.Log(now, "System", "DOCTOR", "Recorded, not sent: facts-only summary for the doctor on call.");
     }
 
     static void AskNewBackup(ReferralCase c, District d, DateTime now)
@@ -242,12 +317,18 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
 
     static void PrimaryFailed(ReferralCase c, District d, DateTime now)
     {
+        if (c.BackupId != null && !StatusOf(d, c, c.BackupId, now).IsReady)
+        {
+            c.Log(now, "Engine", "BACKUP_DROPPED", $"{d.Name(c.BackupId)} is {StatusOf(d, c, c.BackupId, now).Reason(c.PatientBloodGroup)} now, so it is not used.");
+            c.BackupId = null;
+            c.BackupHeld = false;
+        }
         if (c.BackupId != null)
         {
             c.PrimaryId = c.BackupId;
             c.BackupId = null;
             c.Rerouted = true;
-            c.Log(now, "System", "REROUTE", $"{d.Name(c.PrimaryId)} is now first choice. Driver and EMT got the new route.");
+            c.Log(now, "System", "REROUTE", $"{d.Name(c.PrimaryId)} is now first choice. The new route shows on the ambulance phone.");
             if (c.BackupHeld)
             {
                 Confirm(c, d, c.PrimaryId!, c.BackupMinutes, now);
@@ -278,7 +359,7 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
         }
     }
 
-    // called every second by the worker: no reply in 2:00 rings the labour room, no answer after that moves the case on
+    // called every second by the worker: no reply in 2:00 starts one last minute, no answer after that moves the case on
     public async Task ProcessTimeouts()
     {
         var now = DateTime.UtcNow;
@@ -291,7 +372,7 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
             {
                 c.Stage = "call";
                 c.Deadline = now + CallWait;
-                c.Log(now, "System", "CALL", $"No reply from {d.Name(c.PrimaryId)} in 2:00. Automatic call and URGENT alert to the labour-room phone.");
+                c.Log(now, "System", "CALL", $"No reply from {d.Name(c.PrimaryId)} in 2:00. One more minute, then the next ready hospital is asked.");
             }
             else if (c.Stage == "call")
             {
@@ -300,7 +381,7 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
                 {
                     c.Deadline = null;
                     c.Stage = "district";
-                    c.Log(now, "System", "DISTRICT", $"District officer alerted again: case {c.Code}.");
+                    c.Log(now, "System", "DISTRICT", $"Still no answer from the fallback. Call the district officer now (case {c.Code}).");
                 }
                 else
                 {
@@ -360,7 +441,7 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
         if (req.Arrival == 2)
         {
             c.Status = CaseStatus.NotArrived;
-            c.Log(now, nurse, "NOT_ARRIVED", "She did not arrive. Blood bank: RELEASE the held unit.");
+            c.Log(now, nurse, "NOT_ARRIVED", "She did not arrive. Tell the blood bank to release the held unit.");
         }
         else if (req.Arrival == 3)
         {
@@ -369,16 +450,21 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
         }
         else
         {
-            c.Log(now, nurse, "ARRIVED", $"Arrived at {d.Name(c.ConfirmedId)}.{(em.NeedsBlood ? " Blood bank: ISSUE the held unit." : "")}");
+            c.Log(now, nurse, "ARRIVED", $"Arrived at {d.Name(c.ConfirmedId)}.{(em.NeedsBlood ? " Ask the blood bank to issue the held unit." : "")}");
             if (req.EverythingReady == false)
             {
                 c.ReadyOnArrival = "no";
-                c.Log(now, "System", "MISMATCH", $"Not ready on arrival: {req.MissingItem ?? "item not given"}. District gets a mismatch alert.");
+                c.Log(now, "System", "MISMATCH", $"Not ready on arrival: {req.MissingItem ?? "item not given"}. Recorded as a mismatch for the district.");
             }
-            else
+            else if (req.EverythingReady == true)
             {
                 c.ReadyOnArrival = "yes";
                 c.Log(now, nurse, "READY_OK", "Everything was ready on arrival.");
+            }
+            else
+            {
+                c.ReadyOnArrival = "unknown";
+                c.Log(now, nurse, "READY_UNKNOWN", "Arrived, readiness not answered. Not counted as ready.");
             }
             c.Outcome = req.Outcome;
             c.Status = CaseStatus.Closed;
@@ -396,7 +482,7 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
         var now = DateTime.UtcNow;
         c.Status = CaseStatus.Discharged;
         c.Log(now, d.Name(c.ConfirmedId), "DISCHARGED", $"Discharged from {d.Name(c.ConfirmedId)}.");
-        c.Log(now, "System", "ASHA", "ASHA and PHC: home visits on day 3, 7 and 42. Update the MCP card.");
+        c.Log(now, "System", "ASHA", "Recorded, not sent: ASHA and PHC home visits on day 3, 7 and 42. Update the MCP card.");
         await db.SaveChangesAsync();
         return c.ToDto();
     }

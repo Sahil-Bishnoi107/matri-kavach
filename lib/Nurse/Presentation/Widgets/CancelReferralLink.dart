@@ -17,7 +17,7 @@ class CancelReferralLink extends StatelessWidget {
       child: Container(
         height: 56,
         alignment: Alignment.center,
-        child: Text(tr("Cancel referral"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFFC73E3E),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
+        child: Text(tr("Cancel referral"),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFFC73E3E),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
       ),
     );
   }
@@ -45,9 +45,9 @@ class _ConfirmCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(tr("Cancel this referral?"),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 20)),),
+            Text(tr("Cancel this referral?"),style: TextStyle(fontFamily: Fonts.outfit,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 20)),),
             const SizedBox(height: 8,),
-            Text(tr(sent ? "The hospitals will stop being asked and the ambulance will be stood down. This cannot be undone." : "Nothing has been sent yet. This cannot be undone."),style: TextStyle(fontFamily: Fonts.urbanist,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 14),height: 1.35),),
+            Text(tr(sent ? "The hospitals will stop being asked and the ambulance will be stood down. This cannot be undone." : "Nothing has been sent yet. This cannot be undone."),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 14),height: 1.35),),
             const SizedBox(height: 20,),
             BigButton(label: "Yes, cancel it",color: const Color(0xFFC73E3E),onTap: () => Navigator.pop(context, true),),
             const SizedBox(height: 10,),

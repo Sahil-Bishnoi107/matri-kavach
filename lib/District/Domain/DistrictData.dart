@@ -13,7 +13,8 @@ class DistrictData{
   List<Ambulance> ambulances;
   Map<String, Checkin> checkins;
   Map<String, DateTime> fullAt;
-  DistrictData({required this.name,required this.phc,required this.mother,required this.facilities,required this.ambulances,required this.checkins,required this.fullAt});
+  String? alwaysReady;
+  DistrictData({required this.name,required this.phc,required this.mother,required this.facilities,required this.ambulances,required this.checkins,required this.fullAt,this.alwaysReady});
 
   factory DistrictData.fromJson(Map<String, dynamic> json,DateTime seedTime){
     List<Facility> facilities = [];
@@ -61,6 +62,6 @@ class DistrictData{
     }
     Map<String, DateTime> fullAt = {};
     (json["fullAt"] as Map<String, dynamic>).forEach((k, v){ fullAt[k] = ServerClock.parse(v); });
-    return DistrictData(name: json["name"],phc: Phc.fromJson(json["phc"]),mother: Patient.fromJson(json["mother"]),facilities: facilities,ambulances: ambulances,checkins: checkins,fullAt: fullAt);
+    return DistrictData(name: json["name"],phc: Phc.fromJson(json["phc"]),mother: Patient.fromJson(json["mother"]),facilities: facilities,ambulances: ambulances,checkins: checkins,fullAt: fullAt,alwaysReady: json["alwaysReady"]);
   }
 }
