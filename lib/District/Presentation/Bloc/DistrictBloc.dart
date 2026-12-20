@@ -45,7 +45,8 @@ class DistrictBloc extends Bloc<DistrictEvents, DistrictStates>{
       emit(LoadedDistrictState(district: district));
     },);
 
-    refresher = Timer.periodic(const Duration(seconds: 5), (_) => add(RefreshDistrictEvent()));
+    // check-ins and FULL change rarely: every 10 s is enough
+    refresher = Timer.periodic(const Duration(seconds: 10), (_) => add(RefreshDistrictEvent()));
   }
 
   @override

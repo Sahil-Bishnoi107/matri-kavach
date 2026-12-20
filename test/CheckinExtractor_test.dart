@@ -56,7 +56,7 @@ void main() {
   test("review: occupied is no", () => check("OT occupied", {"theatre": false}));
   test("review: unknown stays blank", () => check("OT status unknown", {}));
   test("review: coming tomorrow is no", () => check("Anaesthetist kal aayenge", {"anaesthetist": false}));
-  test("review: two items, two answers", () => check("OT free hai, suction nahi hai", {"theatre": true, "airway": false}));
+  test("review: missing suction blocks the theatre", () => check("OT free hai, suction nahi hai", {"theatre": false, "airway": false}));
   test("review: corrected number", () => check("B positive do nahi zero hai", {}, units: {"B+": 0}));
   test("review: english no", () => check("No anaesthetist tonight", {"anaesthetist": false}));
   test("review: no commas", () => check("Anaesthetist nahi hai OT free hai", {"anaesthetist": false, "theatre": true}));

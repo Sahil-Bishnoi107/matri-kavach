@@ -17,6 +17,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Account> Accounts => Set<Account>();
     public DbSet<Session> Sessions => Set<Session>();
 
+    public const string OpenAmbulanceFilter = "\"AmbulanceId\" IS NOT NULL AND \"Status\" IN ('SENT', 'ESCALATED', 'CONFIRMED', 'TEAM_READY', 'ARRIVED')";
+
     protected override void OnModelCreating(ModelBuilder b)
     {
         b.Entity<Facility>().HasKey(f => f.Id);
@@ -27,6 +29,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         b.Entity<ReferralCase>().Ignore(c => c.Code).Ignore(c => c.IsOpen).Ignore(c => c.IsWaiting).Ignore(c => c.CanCancel);
         b.Entity<ReferralCase>().HasMany(c => c.Events).WithOne().HasForeignKey(e => e.ReferralCaseId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<ReferralCase>().HasIndex(c => c.Status);
+        // one open case per ambulance, enforced by the database
+        b.Entity<ReferralCase>().HasIndex(c => c.AmbulanceId).IsUnique().HasFilter(OpenAmbulanceFilter).HasDatabaseName("IX_Cases_AmbulanceId_Open");
         b.Entity<CallLog>().Ignore(c => c.Channel);
         b.Entity<CallLog>().HasIndex(c => c.Status);
         b.Entity<DeviceToken>().HasIndex(d => d.Token).IsUnique();

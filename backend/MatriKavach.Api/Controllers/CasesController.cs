@@ -35,6 +35,7 @@ public class CasesController(ReferralService referrals, IConfiguration config) :
     public async Task<IActionResult> Reply(string code, HospitalReplyRequest req)
     {
         if (req.Reply < 1 || req.Reply > 3) return BadRequest(new { error = "Reply must be 1, 2 or 3" });
+        if (!ReferralService.ValidReply(req.Reply, req.Minutes)) return BadRequest(new { code = "INVALID_READY_MINUTES", field = "minutes", min = 1, max = ReferralService.MaxReadyIn, error = $"Ready in needs minutes from 1 to {ReferralService.MaxReadyIn}" });
         return await Run(code, id => referrals.Reply(id, req));
     }
 

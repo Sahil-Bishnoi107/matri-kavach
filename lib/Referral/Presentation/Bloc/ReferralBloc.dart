@@ -13,12 +13,16 @@ import 'package:matri_kavach/Referral/Presentation/Bloc/ReferralStates.dart';
 class ReferralBloc extends Bloc<ReferralEvents, ReferralStates>{
   final ReferralRepo referralRepo;
   final DistrictRepo districtRepo;
-  static const int pollEveryTicks = 2;
+  // while a hospital is being asked the phone checks every 2 s, otherwise every 6 s
+  static const int pollWaiting = 2;
+  static const int pollIdle = 6;
   Timer? ticker;
   String? lastCreatedId;
   List<ReferralCase> cases = [];
   int ticks = 0;
   bool polling = false;
+  // bumped by every write, so a list fetched before the write cannot overwrite the result after it
+  int writes = 0;
 
   ReferralBloc(this.referralRepo,this.districtRepo) : super(InitialReferralState()){
     on<LoadCasesEvent>(_onLoad);
@@ -51,6 +55,7 @@ class ReferralBloc extends Bloc<ReferralEvents, ReferralStates>{
 
   // only a 200 from the server counts as done; anything else keeps the screen as it was and says so
   Future<void> _afterWrite(ApiResponse res,String caseId,String action,Emitter<ReferralStates> emit)async{
+    writes++;
     if(res.statusCode != 200){
       emit(ActionFailedReferralState(cases: cases,lastCreatedId: lastCreatedId,now: ServerClock.now(),caseId: caseId,action: action));
       return;
@@ -89,18 +94,20 @@ class ReferralBloc extends Bloc<ReferralEvents, ReferralStates>{
     await _afterWrite(res, event.caseId, "reply", emit);
   }
 
-  // every second the countdowns move; every other second the phone asks the server what changed (other phones, timeouts)
+  // every second the countdowns move; every few seconds the phone asks the server what changed (other phones, timeouts)
   Future<void> _onTick(TickEvent event,Emitter<ReferralStates> emit)async{
     ticks++;
     if(districtRepo.data == null){
       var dres = await districtRepo.loadDistrict();
       if(dres.statusCode != 200){return;}
     }
-    if(ticks % pollEveryTicks == 0 && !polling){
+    bool waiting = cases.any((c) => c.isWaiting);
+    if(ticks % (waiting ? pollWaiting : pollIdle) == 0 && !polling){
       polling = true;
+      int before = writes;
       var res = await referralRepo.getCases();
       polling = false;
-      if(res.statusCode == 200){
+      if(res.statusCode == 200 && before == writes){
         cases = res.data;
         emit(LoadedReferralState(cases: cases,lastCreatedId: lastCreatedId,now: ServerClock.now()));
         return;

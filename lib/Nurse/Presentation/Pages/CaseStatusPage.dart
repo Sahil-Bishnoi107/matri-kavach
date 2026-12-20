@@ -171,7 +171,7 @@ Widget _waitingRow(BuildContext context,ReferralCase c,DistrictData d,int left,i
             children: [
               Text(calling ? tr("Calling the labour room") : tr("Waiting for the hospital's yes"),style: TextStyle(fontFamily: Fonts.nunito,color: calling ? const Color(0xFFC73E3E) : const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15),height: 1.2),),
               const SizedBox(height: 4,),
-              Text(calling ? trf("No reply in 2:00. One more minute for {0}, then the next ready hospital is asked.", [d.facility(c.primaryId!).name]) : tr("The ambulance is already on its way. With no reply in 3:00 the next ready hospital is asked."),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 12),height: 1.35),),
+              Text(calling ? trf("No reply in 2:00. One more minute for {0}, then the next ready hospital is asked.", [d.facility(c.primaryId!).name]) : tr(c.ambulanceId != null ? "An ambulance is assigned. With no reply in 3:00 the next ready hospital is asked." : "No ambulance is assigned: call 108 control. With no reply in 3:00 the next ready hospital is asked."),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 12),height: 1.35),),
             ],
           ),
         ),

@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 
-// One line per request in the debug console: method, url, status and time. Bodies are never printed: they hold mothers' details and sign-in data.
+// One line per write and per error in the debug console: method, url, status and time. Bodies are never printed: they hold mothers' details and sign-in data.
 class ApiLogInterceptor extends Interceptor{
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
@@ -10,7 +10,8 @@ class ApiLogInterceptor extends Interceptor{
 
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
-    print("API ${response.statusCode} ${response.requestOptions.method} ${response.requestOptions.uri.path} (${_ms(response.requestOptions)} ms)");
+    // the regular GET refreshes run every few seconds and would bury everything else; only writes are printed
+    if(response.requestOptions.method != "GET") print("API ${response.statusCode} ${response.requestOptions.method} ${response.requestOptions.uri.path} (${_ms(response.requestOptions)} ms)");
     handler.next(response);
   }
 

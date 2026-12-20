@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:matri_kavach/Helpers/Fonts.dart';
+import 'package:matri_kavach/Helpers/AppText.dart';
 import 'package:matri_kavach/Helpers/Lang.dart';
 import 'package:matri_kavach/Helpers/Responsive.dart';
 
@@ -33,7 +33,7 @@ class BigButton extends StatelessWidget {
             if(svg != null) SvgPicture.asset(svg!,height: 18,colorFilter: ColorFilter.mode(fg, BlendMode.srcIn),),
             if(icon != null && svg == null) Icon(icon,color: fg,size: Responsive.icon(context, 19),),
             if(icon != null || svg != null) const SizedBox(width: 8,),
-            Text(tr(label),style: TextStyle(fontFamily: Fonts.outfit,color: fg,fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 18)),),
+            Text(tr(label),style: AppText.title(context, color: fg,weight: FontWeight.w700),),
             if(trailingSvg != null && !disabled) const SizedBox(width: 10,),
             if(trailingSvg != null && !disabled) SvgPicture.asset(trailingSvg!,height: 18,colorFilter: ColorFilter.mode(fg, BlendMode.srcIn),),
           ],

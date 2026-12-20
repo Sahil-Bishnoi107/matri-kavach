@@ -1,10 +1,12 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 // release signing key: android/key.properties (kept out of git) points at your own keystore
-val keyProps = java.util.Properties()
+val keyProps = Properties()
 val keyPropsFile = rootProject.file("key.properties")
 if (keyPropsFile.exists()) {
     keyPropsFile.inputStream().use { keyProps.load(it) }

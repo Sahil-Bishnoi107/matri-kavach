@@ -68,6 +68,9 @@ class CheckinExtractor{
 
     List<String> queue = _clauses(_digits(transcript.toLowerCase()));
     List<String> lastFound = [];
+    // the theatre item means a free OT with working suction, so suction is followed on its own
+    bool? suction;
+    bool lastSuction = false;
     while(queue.isNotEmpty){
       String clause = queue.removeAt(0);
       String? g = _bloodGroup(clause);
@@ -87,6 +90,7 @@ class CheckinExtractor{
         if(n != null && n <= 99){nurses = n;}
         continue;
       }
+      bool hasSuction = _wordRe("suction").hasMatch(clause) || clause.contains("सक्शन");
       List<String> found = [];
       for(String p in pairs){
         String id = p.split("|")[0];
@@ -99,16 +103,20 @@ class CheckinExtractor{
       }
       // a piece with no item of its own corrects the one before: "Anaesthetist available hai, sorry operation mein hain"
       if(found.isEmpty){
-        if(_hasAny(clause, unknowns)){ for(String id in lastFound){items[id] = null;} }
-        else if(_hasAny(clause, negations)){ for(String id in lastFound){items[id] = false;} }
+        if(_hasAny(clause, unknowns)){ for(String id in lastFound){items[id] = null;} if(lastSuction){suction = null;} }
+        else if(_hasAny(clause, negations)){ for(String id in lastFound){items[id] = false;} if(lastSuction){suction = false;} }
         continue;
       }
       bool? value = _hasAny(clause, unknowns) ? null : !_hasAny(clause, negations);
       for(String id in found){
         items[id] = value;
       }
+      if(hasSuction){suction = value;}
       lastFound = found;
+      lastSuction = hasSuction;
     }
+    // "OT free hai, suction nahi hai": a free room without working suction is not a ready theatre
+    if(suction == false && items["theatre"] == true){items["theatre"] = false;}
     return CheckinDraft(items: items,nursesOnDuty: nurses,bloodUnits: units);
   }
 

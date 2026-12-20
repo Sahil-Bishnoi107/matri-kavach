@@ -6,7 +6,7 @@ import 'package:matri_kavach/Helpers/Fonts.dart';
 import 'package:matri_kavach/Helpers/Lang.dart';
 import 'package:matri_kavach/Helpers/Responsive.dart';
 
-// grey "Sign out" button for the top of a home page; it asks before signing out
+// "Sign out" at the top left of a home page; it asks before signing out
 class SignOutButton extends StatelessWidget {
   const SignOutButton({super.key});
 
@@ -16,14 +16,13 @@ class SignOutButton extends StatelessWidget {
       onTap: () => confirmSignOut(context),
       child: Container(
         height: 44,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        color: const Color(0xFFF6F7FB),
+        padding: const EdgeInsets.only(right: 8),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             SvgPicture.asset("assets/svg/ic_logout.svg",height: 18,),
             const SizedBox(width: 8,),
-            Text(tr("Sign out"),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 14)),),
+            Text(tr("Sign out"),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF6B7080),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 14)),),
           ],
         ),
       ),

@@ -11,6 +11,10 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
 {
     public static readonly TimeSpan ReplyWindow = TimeSpan.FromSeconds(120);
     public static readonly TimeSpan CallWait = TimeSpan.FromSeconds(60);
+    public const int MaxReadyIn = 180;
+
+    // 1 all ready and 3 not available need no minutes; 2 "ready in" needs whole minutes from 1 to MaxReadyIn
+    public static bool ValidReply(int reply, int? minutes) => reply == 1 || reply == 3 || (reply == 2 && minutes != null && minutes >= 1 && minutes <= MaxReadyIn);
 
     class District
     {
@@ -155,18 +159,18 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
         }
         proposal = freshDto;
         // an ambulance already on an open case is never sent again
-        var busy = await db.Cases.Where(o => o.Id != c.Id && o.AmbulanceId != null && o.Status != CaseStatus.Closed && o.Status != CaseStatus.Discharged && o.Status != CaseStatus.NotArrived && o.Status != CaseStatus.Cancelled && o.Status != CaseStatus.Transferred).Select(o => o.AmbulanceId).ToListAsync();
+        var busy = await BusyAmbulances(c.Id);
         var amb = d.Ambulances.FirstOrDefault(a => !busy.Contains(a.Id));
         c.SentAt = now;
         if (amb != null)
         {
             c.AmbulanceId = amb.Id;
-            c.Log(now, $"Nurse {d.Phc.Nurse}", "SENT", $"SEND pressed. {amb.Name} dispatched to {d.Phc.Name} at once.");
+            c.Log(now, $"Nurse {d.Phc.Nurse}", "SENT", $"SEND pressed. {amb.Name} assigned to {d.Phc.Name}.");
         }
         else
         {
-            c.Log(now, $"Nurse {d.Phc.Nurse}", "SENT", "SEND pressed. No 108 ambulance is free: all are on other cases.");
-            c.Log(now, "System", "DISTRICT", $"Recorded, not sent: district officer to be told there is no free ambulance for case {c.Code}. Call 108 control.");
+            c.Log(now, $"Nurse {d.Phc.Nurse}", "SENT", "SEND pressed. No 108 ambulance is assigned: all are on other cases.");
+            NoAmbulance(c, now);
         }
         if (proposal.Proposed != null)
         {
@@ -187,8 +191,46 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
         }
         c.Deadline = now + ReplyWindow;
         c.Stage = "reply";
-        await db.SaveChangesAsync();
+        await SaveWithAmbulance(c, d, now);
         return c.ToDto();
+    }
+
+    Task<List<string?>> BusyAmbulances(int caseId)
+        => db.Cases.Where(o => o.Id != caseId && o.AmbulanceId != null && o.Status != CaseStatus.Closed && o.Status != CaseStatus.Discharged && o.Status != CaseStatus.NotArrived && o.Status != CaseStatus.Cancelled && o.Status != CaseStatus.Transferred).Select(o => o.AmbulanceId).ToListAsync();
+
+    static void NoAmbulance(ReferralCase c, DateTime now)
+        => c.Log(now, "System", "DISTRICT", $"Recorded, not sent: no 108 ambulance is free for case {c.Code}. Call 108 control now.");
+
+    // one open case per ambulance: the database refuses a second claim (Postgres index), and a claim that lost a race at the same moment is moved to the next free ambulance
+    async Task SaveWithAmbulance(ReferralCase c, District d, DateTime now)
+    {
+        for (int i = 0; ; i++)
+        {
+            try { await db.SaveChangesAsync(); }
+            catch (DbUpdateException ex) when (i < 3 && c.AmbulanceId != null && ex.InnerException is Npgsql.PostgresException { SqlState: "23505" })
+            {
+                await NextAmbulance(c, d, now);
+                continue;
+            }
+            if (i >= 3 || c.AmbulanceId == null) return;
+            var busy = await BusyAmbulances(c.Id);
+            if (!busy.Contains(c.AmbulanceId)) return;
+            await NextAmbulance(c, d, now);
+        }
+    }
+
+    async Task NextAmbulance(ReferralCase c, District d, DateTime now)
+    {
+        var lost = c.AmbulanceId;
+        var busy = await BusyAmbulances(c.Id);
+        var amb = d.Ambulances.FirstOrDefault(a => a.Id != lost && !busy.Contains(a.Id));
+        c.AmbulanceId = amb?.Id;
+        if (amb != null) c.Log(now, "System", "AMBULANCE", $"{d.Ambulances.First(a => a.Id == lost).Name} was taken by another case at the same moment. {amb.Name} assigned instead.");
+        else
+        {
+            c.Log(now, "System", "AMBULANCE", $"{d.Ambulances.First(a => a.Id == lost).Name} was taken by another case at the same moment. No other 108 ambulance is free.");
+            NoAmbulance(c, now);
+        }
     }
 
     static void Escalate(ReferralCase c, District d, DateTime now, string fallbackId)
@@ -209,45 +251,46 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
         var c = await Cases().FirstOrDefaultAsync(x => x.Id == id);
         if (c == null) return null;
         var asks = c.IsWaiting && (c.PrimaryId == req.FacilityId || c.BackupId == req.FacilityId);
-        if (!asks) return c.ToDto();
+        // a "ready in" with no usable minutes changes nothing (the controller answers 400 first)
+        if (!asks || !ValidReply(req.Reply, req.Minutes)) return c.ToDto();
+        int? minutes = req.Reply == 2 ? req.Minutes : null;
         var d = await Load();
         var now = DateTime.UtcNow;
-        var txt = req.Reply == 1 ? "1 All ready" : req.Reply == 2 ? $"2 Ready in {req.Minutes} min" : "3 Not available";
+        var txt = req.Reply == 1 ? "1 All ready" : req.Reply == 2 ? $"2 Ready in {minutes} min" : "3 Not available";
         c.Log(now, d.Name(req.FacilityId), "REPLY", $"{d.Name(req.FacilityId)} replied: {txt}.");
         if (c.Status == CaseStatus.Escalated)
         {
-            if (req.Reply != 3) Confirm(c, d, req.FacilityId, req.Minutes, now);
-            else
-            {
-                c.Deadline = null;
-                c.Stage = "district";
-                c.Log(now, "System", "DISTRICT", $"Fallback said no. Call the district officer and doctors now (case {c.Code}).");
-            }
+            if (req.Reply == 3) ToDistrict(c, now, $"Fallback said no. Call the district officer and doctors now (case {c.Code}).");
+            else if (!TryConfirm(c, d, req.FacilityId, minutes, now)) ToDistrict(c, now, $"The fallback cannot take her now. Call the district officer and doctors now (case {c.Code}).");
         }
         else if (req.FacilityId == c.PrimaryId)
         {
             if (req.Reply == 3) PrimaryFailed(c, d, now);
             else if (c.Stage == "choose") { }
-            else if (c.BackupHeld && c.BackupId != null && StatusOf(d, c, c.BackupId, now).IsReady && TreatIn(d, c.BackupId, c.BackupMinutes) < TreatIn(d, req.FacilityId, req.Minutes))
+            else if (c.BackupHeld && c.BackupId != null && StatusOf(d, c, c.BackupId, now).IsReady && TreatIn(d, c.BackupId, c.BackupMinutes) < TreatIn(d, req.FacilityId, minutes))
             {
                 // the held backup could treat her sooner: both stay held and the nurse picks, the app never picks for her
-                c.ReadyInMin = req.Minutes;
+                c.ReadyInMin = minutes;
                 c.Deadline = null;
                 c.Stage = "choose";
-                c.Log(now, "Engine", "CHOOSE", $"{d.Name(req.FacilityId)} can treat her in about {TreatIn(d, req.FacilityId, req.Minutes)} min, {d.Name(c.BackupId)} in about {TreatIn(d, c.BackupId, c.BackupMinutes)} min. Both are held. The nurse chooses.");
+                c.Log(now, "Engine", "CHOOSE", $"{d.Name(req.FacilityId)} can treat her in about {TreatIn(d, req.FacilityId, minutes)} min, {d.Name(c.BackupId)} in about {TreatIn(d, c.BackupId, c.BackupMinutes)} min. Both are held. The nurse chooses.");
             }
-            else Confirm(c, d, req.FacilityId, req.Minutes, now);
+            else if (!TryConfirm(c, d, req.FacilityId, minutes, now)) PrimaryFailed(c, d, now);
         }
         else if (req.FacilityId == c.BackupId)
         {
             if (c.Stage == "choose")
             {
-                if (req.Reply == 3) Confirm(c, d, c.PrimaryId!, c.ReadyInMin, now);
+                if (req.Reply == 3)
+                {
+                    DropBackup(c, d, now, $"{d.Name(c.BackupId)} withdrew.");
+                    OneLeft(c, d, now);
+                }
             }
             else if (req.Reply != 3)
             {
                 c.BackupHeld = true;
-                c.BackupMinutes = req.Minutes;
+                c.BackupMinutes = minutes;
                 c.Log(now, "System", "HELD", $"{d.Name(c.BackupId)} is ready and held. {d.Name(c.PrimaryId)} is nearer and keeps priority.");
             }
             else
@@ -271,8 +314,14 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
         var now = DateTime.UtcNow;
         if (!StatusOf(d, c, facilityId, now).IsReady)
         {
-            c.Log(now, "Engine", "NOT_CHOSEN", $"Not sent: {d.Name(facilityId)} is {StatusOf(d, c, facilityId, now).Reason(c.PatientBloodGroup)} now. Choose again or call the labour room.");
-            if (facilityId == c.BackupId) { c.BackupId = null; c.BackupHeld = false; }
+            // the pick is gone: the other hospital is checked again, and if it cannot take her either the case moves on
+            c.Log(now, "Engine", "NOT_CHOSEN", $"{d.Name(facilityId)} is {StatusOf(d, c, facilityId, now).Reason(c.PatientBloodGroup)} now, so it cannot be chosen.");
+            if (facilityId == c.BackupId)
+            {
+                DropBackup(c, d, now, null);
+                OneLeft(c, d, now);
+            }
+            else PrimaryFailed(c, d, now);
             await db.SaveChangesAsync();
             return c.ToDto();
         }
@@ -285,6 +334,49 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
         else Confirm(c, d, facilityId, c.ReadyInMin, now);
         await db.SaveChangesAsync();
         return c.ToDto();
+    }
+
+    // every "yes" goes through here: a hospital that pressed FULL, lost its check-in or ran out of her blood since it was asked is not confirmed
+    static bool TryConfirm(ReferralCase c, District d, string facilityId, int? minutes, DateTime now)
+    {
+        var st = StatusOf(d, c, facilityId, now);
+        // a fallback was never ready by the rules; only FULL stops it
+        bool ok = c.Status == CaseStatus.Escalated ? st.Status != RoutingEngine.Full : st.IsReady;
+        if (!ok)
+        {
+            c.Log(now, "Engine", "NOT_CONFIRMED", $"{d.Name(facilityId)} said yes but is {st.Reason(c.PatientBloodGroup)} now. Not confirmed.");
+            return false;
+        }
+        Confirm(c, d, facilityId, minutes, now);
+        return true;
+    }
+
+    // during a choice the backup is gone: the first choice stays for the nurse to confirm only if it can still take her
+    static void OneLeft(ReferralCase c, District d, DateTime now)
+    {
+        var st = StatusOf(d, c, c.PrimaryId!, now);
+        if (!st.IsReady)
+        {
+            c.Log(now, "Engine", "NOT_CONFIRMED", $"{d.Name(c.PrimaryId)} is {st.Reason(c.PatientBloodGroup)} now. No hospital is confirmed.");
+            PrimaryFailed(c, d, now);
+            return;
+        }
+        c.Log(now, "Engine", "CHOOSE", $"Only {d.Name(c.PrimaryId)} is left, about {TreatIn(d, c.PrimaryId!, c.ReadyInMin)} min. The nurse confirms it or calls the district officer.");
+    }
+
+    static void DropBackup(ReferralCase c, District d, DateTime now, string? why)
+    {
+        if (why != null) c.Log(now, "System", "BACKUP_DROPPED", why);
+        c.BackupId = null;
+        c.BackupHeld = false;
+        c.BackupMinutes = null;
+    }
+
+    static void ToDistrict(ReferralCase c, DateTime now, string text)
+    {
+        c.Deadline = null;
+        c.Stage = "district";
+        c.Log(now, "System", "DISTRICT", text);
     }
 
     static void Confirm(ReferralCase c, District d, string facilityId, int? minutes, DateTime now)
@@ -352,11 +444,14 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
             return;
         }
         var fb = RoutingEngine.Fallback(d.Facilities, d.Checkins, d.FullAt, Checklists.Emergency(c.EmergencyId)!, c.PatientBloodGroup, now);
-        if (fb != null)
+        if (fb != null && !c.Tried.Contains(fb.Facility.Id))
         {
             c.Rerouted = true;
             Escalate(c, d, now, fb.Facility.Id);
+            return;
         }
+        // nobody is left to ask: the case is never left without a next step
+        ToDistrict(c, now, $"No hospital can take her now. Call the district officer and doctors now (case {c.Code}).");
     }
 
     // called every second by the worker: no reply in 2:00 starts one last minute, no answer after that moves the case on
