@@ -2,7 +2,7 @@
 // A debug run uses the dev server (local API through ngrok) unless --dart-define=API_BASE_URL=https://<host>/api is given
 // Release: flutter build apk --release --dart-define=BUILD_REF=<git short hash>
 const String releaseApi = "https://matri-kavach-api-latest.onrender.com/api";
-const String devApi = "https://c6ff-2409-40d6-410-398f-dd4b-8c38-a07e-5b4f.ngrok-free.app/api";
+const String devApi = "https://matri-kavach-api-latest.onrender.com/api";
 const bool lockedBuild = bool.fromEnvironment("dart.vm.product") || bool.fromEnvironment("dart.vm.profile");
 const String requestedApi = String.fromEnvironment("API_BASE_URL", defaultValue: lockedBuild ? releaseApi : devApi);
 

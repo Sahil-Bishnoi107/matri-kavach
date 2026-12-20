@@ -116,7 +116,9 @@ Widget _tile(BuildContext context,Emergency e,double size,bool selected,VoidCall
   return InkWell(
     onTap: onTap,
     child: Container(
-      width: size,height: 128,
+      // grows with the text instead of a fixed height, so large font settings don't overflow
+      width: size,
+      constraints: const BoxConstraints(minHeight: 128),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(color: selected ? const Color(0xFF2E3790) : Colors.white,border: Border.all(color: selected ? const Color(0xFF2E3790) : const Color(0xFFD9DCEA))),
       child: Column(
@@ -127,7 +129,7 @@ Widget _tile(BuildContext context,Emergency e,double size,bool selected,VoidCall
             decoration: BoxDecoration(color: selected ? const Color(0xFFFF6B6B) : const Color(0xFF2E3790),shape: BoxShape.circle),
             child: Center(child: SvgPicture.asset(e.svg,height: 40,)),
           ),
-          const Spacer(),
+          const SizedBox(height: 12,),
           Text(tr(e.label),maxLines: 2,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.nunito,color: text,fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 16),height: 1.15),),
           const SizedBox(height: 2,),
           Text(tr(e.hindi),maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(color: sub,fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 12)),),

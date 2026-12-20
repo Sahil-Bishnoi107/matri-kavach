@@ -19,9 +19,9 @@ void main(){
     }
   });
 
-  test("tests run unlocked, on the dev server, with the tunnel header", (){
+  test("tests run unlocked, on the dev server; the tunnel header only goes to an ngrok host", (){
     expect(lockedBuild, false);
     expect(apiUrl, devApi);
-    expect(useDevTunnel, true);
+    expect(useDevTunnel, Uri.parse(devApi).host.endsWith(".ngrok-free.app"));
   });
 }

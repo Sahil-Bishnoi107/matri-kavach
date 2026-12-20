@@ -1,135 +1,570 @@
-# Kavach for mothers (Matri-Kavach)
+<div align="center">
 
-**Every mother reaches a ready hospital, on the first try.**
+# 🛡️ Matri-Kavach
 
-A mother bleeding after delivery at a rural primary health centre (PHC) often reaches a hospital that cannot treat her: no anaesthetist tonight, no blood of her group, theatre busy. Every wrong hospital costs an hour she may not have.
+### Every Mother Deserves a Ready Hospital.
 
-Kavach connects the PHC nurse, the labour rooms of the district's hospitals and the 108 ambulance. The nurse picks the emergency. The app proposes the nearest hospital that has said it is ready for *that* emergency tonight, asks it and a backup at the same time, and sends the ambulance at once.
+**Real-time maternal emergency referral and hospital readiness coordination for rural India.**
 
-Team InnoVerse · iQOO Builders Cup · HealthTech track
+![Flutter](https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-0175C2?style=for-the-badge&logo=dart&logoColor=white)
+![.NET](https://img.shields.io/badge/.NET_9-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![Android](https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)
 
----
+![Tests](https://img.shields.io/badge/Backend_Tests-67%2F67_Passed-success)
+![Simulation](https://img.shields.io/badge/Simulated_Cases-20%2C000-blue)
+![Languages](https://img.shields.io/badge/Languages-English_%7C_Hindi-orange)
+![Status](https://img.shields.io/badge/Status-Working_Prototype-007567)
 
-## How a referral works
+**Team InnoVerse | iQOO Builders Cup | HealthTech**
 
-1. **Shift check-in (labour room).** At the start of each shift, every labour room says what it has: obstetrician, anaesthetist, theatre, HDU bed, blood units per group, drugs, and so on (17 items). They can tap through the list or **speak it** in Hindi or English. A check-in counts for 8 hours. A labour room can also press **Full** for 2 hours.
-2. **New emergency (nurse).** The nurse picks one of six emergencies (heavy bleeding after delivery, fits/eclampsia, obstructed labour, bleeding before delivery, fever after delivery, newborn emergency) and enters the mother's name, age and blood group.
-3. **Proposal (rules, not AI).** Each emergency has a fixed list of what the hospital must have. A hospital is skipped if it is Full, has no check-in this shift, is missing an item, or has not listed units of her blood group. The nearest ready hospital is proposed and the next one is the backup. If none is ready, the medical college (GMC Rajnagar) is the fallback and the district officer is alerted. The nurse sees *why* each hospital was skipped.
-4. **Send.** The server checks the hospitals again first. If one went Full since the proposal, the referral is not sent and the nurse sees the new proposal. Otherwise a **free** 108 ambulance is dispatched (never one already on another case; if none is free the district is alerted), and the first choice and the backup are both asked.
-5. **Replies.** Each labour room has 2 minutes to answer **All ready**, **Ready in N min** or **Not available**. With no answer it gets 1 more minute, then the case moves on to the next ready hospital. The nurse can call the labour room from the app at any time.
-   - First choice says yes: confirmed; the backup is released.
-   - Backup says yes first: it is **held**, and takes over if the first choice says no. It is checked again before it takes over.
-   - First choice says "ready in 90 min" while the held backup could treat her sooner: **the nurse chooses**. Both hospitals stay held and the nurse sees each one's drive time, "ready in" time and when she could be treated. The app shows the comparison but never picks. If the chosen hospital went Full meanwhile, the choice is refused and the nurse is told.
-6. **Arrival.** The labour room taps **Team ready**. The nurse records arrival and whether everything really was ready. A "not ready" answer is reported to the district as a mismatch.
+[Problem](#-the-problem) •
+[Solution](#-our-solution) •
+[Architecture](#%EF%B8%8F-system-architecture) •
+[Validation](#-testing-and-validation) •
+[Business Model](#-business-model) •
+[Getting Started](#-getting-started)
 
-The nurse can cancel a referral until a hospital has said yes (with a confirmation step). Every step is written to the case timeline, with who did it and when.
-
-### Why the AI never picks the hospital
-
-Routing is plain, deterministic rules (`backend/MatriKavach.Api/Services/RoutingEngine.cs`, mirrored in `lib/Referral/Domain/RoutingEngine.dart`). The same inputs always give the same hospital, and every skip has a reason a nurse can read. AI-style help is used only to *fill in the check-in* from speech, and a person always confirms what it understood before it is saved.
-
----
-
-## Roles and test accounts
-
-Each person signs in with a phone number and password and lands on their own home screen. All people and numbers are made up (90000-series numbers). Every account's password is `12345678`.
-
-| Role | Who | Phone |
-|---|---|---|
-| Nurse | Sister Kavitha, PHC Rampur | 90000 00001 |
-| Labour room | DH Devgarh | 90000 00003 |
-| Labour room | SDH Kheri | 90000 00004 |
-| Labour room | CHC Sonpur | 90000 00002 |
-| Labour room | GMC Rajnagar (fallback) | 90000 00005 |
-| Ambulance | 108 Ambulance 1 | 90000 00006 |
-| Ambulance | 108 Ambulance 2 | 90000 00008 |
-
-The app remembers the sign-in (token in the phone's secure storage) and opens straight on the role's home.
+</div>
 
 ---
 
-## Voice check-in
+## 🌙 The Problem
 
-The labour room speaks the shift note, for example *"ओटी तैयार है, बेहोशी वाले डॉक्टर नहीं हैं, बी पॉजिटिव तीन यूनिट, चार नर्स ड्यूटी पर हैं"*.
+### 10:41 PM. A rural primary health centre. A mother starts bleeding heavily.
 
-1. The phone's own speech recogniser turns speech into text (online when there is internet, the phone's offline speech pack otherwise).
-2. An on-phone parser (`lib/LabourRoom/Domain/CheckinExtractor.dart`) turns the text into the checklist. It knows Hindi, Hinglish and English words for every item, Hindi numbers, and blood groups as spoken. It reads "nahi / busy / occupied / kal aayenge" as **no**, "pata nahi / check nahi kiya / unknown" as **not said**, and a correction like "do nahi zero" as 0.
-3. The app shows the list it understood and reads it back aloud. The labour room confirms or edits before saving.
+Lakshmi has just delivered her baby. She needs emergency care.
 
-**Honest status:** this step is a rule-based parser, not a language model. It works offline and is covered by unit tests, but it can miss unusual phrasing, which is why a person always checks the read-back. The next step is an on-device language model for extraction, with this parser kept as the offline fallback.
+The nearest hospital is only nine kilometres away.
+
+But tonight, its operating theatre is unavailable, an anaesthetist is missing, and the required blood group is unavailable.
+
+The ambulance reaches the hospital. Lakshmi is referred again.
+
+**What if the healthcare team could know all of this before the first journey?**
+
+<sub>This illustrative scenario captures the problem Matri-Kavach addresses.</sub>
+
+> *"Whichever hospital we take them to, we don't know if a doctor is available there or not."*
+>
+> — Auxiliary Nurse Midwife, Andhra Pradesh, seven years of experience
+
+Maternal emergency referrals face several coordination challenges:
+
+- Limited visibility into hospital readiness
+- Repeated phone calls during emergencies
+- Unconfirmed receiving hospitals
+- Uncertainty around blood, specialists and operating theatres
+- Delayed communication between healthcare teams
+- Limited visibility into referral outcomes
 
 ---
 
-## What is real and what is recorded only
+## 💡 Our Solution
 
-| Step | Status |
+**Matri-Kavach is a readiness-based maternal emergency referral coordination platform.**
+
+It connects referring nurses, receiving hospitals, ambulance teams and district health officers through one shared referral workflow.
+
+The platform evaluates the resources a specific emergency needs, recommends an eligible hospital, requests confirmation and tracks the referral through arrival.
+
+> ### Our core question
+> **Which hospital can actually receive this mother, for this emergency, right now?**
+
+---
+
+## 📱 Experience the Prototype
+
+Judges can explore the app without typing a phone number or password.
+
+Select a role under **Try a test account**, then tap **Sign in**.
+
+| Role | Explore |
 |---|---|
-| Routing, proposal, backup, reply timers, escalation | Real, on the server |
-| Ambulance assignment | Real, one ambulance per open case |
-| New referrals on labour-room and ambulance phones | Real: the apps follow the server every 2 seconds |
-| Calls between nurse, labour room and ambulance | Real internet calls (Agora audio, SignalR ringing, Firebase push to wake a phone) |
-| No reply after 2 minutes | One more minute, then the next hospital; written to the timeline. No call is placed automatically: the nurse can call the labour room from the app |
-| Family told, blood bank hold, doctor summary, district officer alert | **Recorded in the timeline only.** No SMS or message is sent in this version |
-| WhatsApp | Not part of this app |
+| 👩‍⚕️ **Nurse** | Create referrals, compare hospitals and track responses |
+| 🏥 **Labour Room** | Update readiness and respond to incoming emergencies |
+| 🚑 **Ambulance** | View assigned trips and referral destinations |
+| 📊 **District Officer** | Explore readiness gaps, referral reports and financial insights |
 
-### Settings used for the demonstration
+### Recommended Demo Flow
 
-- **One always-ready hospital (off by default).** For live demonstrations at any hour, the server can treat one hospital as checked in with everything. Turn it on with `Testing__AlwaysReady=sdh_kheri`. Leave it unset for real behaviour. When it is on, the nurse's hospital list marks that hospital "Always ready (test setting)", so it is never mistaken for a real check-in.
-- **Sample check-ins.** `Seed__DemoCheckins=true` pre-fills tonight's check-ins for the four hospitals.
+1. Sign in as a **Nurse**.
+2. Select an emergency.
+3. Enter fictional patient details.
+4. Review the recommended hospital.
+5. Inspect why other hospitals were skipped.
+6. Send the referral.
+7. Sign in as the receiving hospital's **Labour Room** and open the incoming request.
+8. Confirm availability or decline.
+9. Observe the updated referral timeline.
+10. Sign in as **District Officer** and explore the insights.
+
+> [!NOTE]
+> The demonstration uses synthetic patient and facility data. Ambulance assignments are simulated.
 
 ---
 
-## Architecture
+## ⚡ Key Features
 
-- **App:** Flutter (Android first), Bloc, Dio, Hindi and English throughout, main buttons at least 56 dp.
-- **Server:** .NET 9 Web API, PostgreSQL (Neon) with EF Core migrations, SignalR for call signalling, Agora for audio, Firebase Cloud Messaging for wake-ups. Swagger at `/swagger`.
-- The server owns every rule and timer, so all phones see the same case. The app keeps a copy of the routing rules only to show statuses instantly; tests keep the two in step.
-- Logs never contain sign-in data. Outside development, they contain no request or response bodies.
+### 01 · Emergency-Specific Hospital Matching
 
+Six emergency-specific readiness checklists, each with its own resource requirements:
+
+| Emergency | Description |
+|---|---|
+| **PPH** | Heavy bleeding after delivery |
+| **Eclampsia** | Fits or seizures associated with pregnancy |
+| **Obstructed Labour** | Labour complications |
+| **APH** | Bleeding before delivery |
+| **Postpartum Fever** | Fever after delivery |
+| **Newborn Emergency** | Emergency neonatal care requirements |
+
+### 02 · Dynamic Hospital Readiness
+
+Hospitals update their available resources every shift:
+
+- 17 readiness inputs
+- Eight-hour check-in validity
+- Temporary capacity restrictions ("Full for 2 hours")
+- Blood group availability
+- Specialist availability
+- Operating theatre status
+- Medicine and equipment availability
+
+The server rechecks readiness immediately before sending a referral.
+
+### 03 · Voice-Assisted Shift Check-In
+
+Staff enter shift information by voice or by typing, in **English**, **Hindi** or a mix of both. They review the interpreted checklist before submitting.
+
+### 04 · Parallel Hospital Coordination
+
+The system asks the primary hospital and an eligible backup at the same time. Receiving hospitals reply with:
+
+- ✅ **All ready**
+- ⏳ **Ready in a set number of minutes**
+- ❌ **Not available**
+
+If a hospital does not respond, the system follows its escalation and fallback workflow.
+
+### 05 · Ambulance Coordination
+
+- Available ambulance assignment
+- Referral-linked trip information
+- Concurrent assignment safeguards
+- District alerts when no ambulance is available
+- Estimated travel time
+
+### 06 · Human-in-the-Loop Decisions
+
+When hospitals offer different preparation and travel times, the nurse compares the options and makes the final choice.
+
+### 07 · District Intelligence
+
+District health officers can explore hospital readiness gaps, referral activity, resource shortages, reporting inconsistencies, estimated operational costs and potential return on investment.
+
+### 08 · Closed-Loop Referrals
+
+The workflow continues past the recommendation: the receiving team reports preparation status, and the referring nurse records arrival and actual readiness. Readiness mismatches are flagged for district review.
+
+---
+
+## 🧠 What Makes Matri-Kavach Different?
+
+| Traditional Referral Workflow | Matri-Kavach |
+|---|---|
+| Distance-based hospital selection | Emergency-specific readiness matching |
+| Multiple sequential phone calls | Coordinated primary and backup requests |
+| Uncertain hospital availability | Time-limited shift readiness reports |
+| Manual follow-up | Structured referral timeline |
+| Limited explanation | Transparent hospital selection reasons |
+| Fragmented operational records | District-level reporting |
+| Untracked readiness mismatches | Arrival-based readiness feedback |
+
+### Explainable by Design
+
+- Hospital selection runs on **deterministic routing rules**. AI never chooses the hospital.
+- Speech assistance only helps staff enter information; the routing engine evaluates explicit readiness requirements.
+- Every skipped hospital has an inspectable reason.
+- Healthcare professionals keep oversight of every clinical and referral decision.
+
+---
+
+## 🏗️ System Architecture
+
+```mermaid
+flowchart TD
+    A[Flutter Mobile Application]
+
+    A --> B[Nurse]
+    A --> C[Labour Room]
+    A --> D[Ambulance]
+    A --> E[District Officer]
+
+    B --> F[ASP.NET Core Web API]
+    C --> F
+    D --> F
+    E --> F
+
+    F --> G[Readiness Engine]
+    F --> H[Referral Management]
+    F --> I[Ambulance Assignment]
+    F --> J[District Analytics]
+
+    G --> K[(PostgreSQL)]
+    H --> K
+    I --> K
+    J --> K
+
+    F --> L[SignalR]
+    F --> M[Agora Audio]
+    F --> N[Firebase Cloud Messaging]
 ```
-lib/                          Flutter app, one folder per feature (Auth, Nurse, LabourRoom, Driver, Referral, Call, ...)
-backend/MatriKavach.Api       .NET API (Controllers, Services, Data, Dtos)
-backend/MatriKavach.Api.Tests routing, referral and review regression tests
-test/                         Flutter unit tests (routing, voice parser, clock, API contract)
+
+### Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Mobile Application | Flutter & Dart |
+| State Management | Flutter Bloc |
+| API Communication | Dio |
+| Backend | ASP.NET Core 9 |
+| Database | PostgreSQL |
+| ORM | Entity Framework Core |
+| Real-time Call Signalling | SignalR |
+| Audio Communication | Agora |
+| Push Notifications | Firebase Cloud Messaging |
+| Database Hosting | Neon |
+| Backend Hosting | Render |
+| API Documentation | Swagger |
+
+<sub>Calling and notification features depend on external service configuration.</sub>
+
+---
+
+## 🔄 Referral Lifecycle
+
+```mermaid
+flowchart TD
+    A[Hospital Shift Check-In] --> B[Emergency Reported]
+    B --> C[Evaluate Emergency Checklist]
+    C --> D{Eligible Hospital Available?}
+
+    D -->|Yes| E[Recommend Hospital and Backup]
+    D -->|No| F[Referral Centre and District Alert]
+
+    E --> G[Revalidate Availability]
+    G --> H[Send Referral]
+    G --> I[Assign Available Ambulance]
+
+    H --> J{Hospital Response}
+
+    J -->|Ready| K[Confirm Destination]
+    J -->|Delayed| L[Compare Available Options]
+    J -->|Unavailable| M[Recheck Backup]
+    J -->|Timeout| M
+
+    L --> K
+    M --> N{Backup Available?}
+
+    N -->|Yes| K
+    N -->|No| F
+
+    K --> O[Record Arrival]
+    O --> P[Verify Actual Readiness]
+    P --> Q[District Reporting]
 ```
 
-## Running it
+---
 
-Server (needs a PostgreSQL connection string):
+## 📊 Testing and Validation
 
-```powershell
-cd backend\MatriKavach.Api
-dotnet user-secrets set "ConnectionStrings:Default" "<postgres connection string>"
-dotnet run
+### 🗣️ Stakeholder Feedback
+
+Matri-Kavach was informed by an interview and prototype demonstration with an Auxiliary Nurse Midwife from Andhra Pradesh.
+
+**K. Bharathamma** · seven years of experience · PHC Laveru, Srikakulam · took part in a recorded prototype demonstration
+
+The interview highlighted uncertainty around hospital availability and the value of reaching an appropriate facility on the first attempt.
+
+### 🩺 Clinical Contribution
+
+**Moulvi Gufran** contributed six emergency-specific readiness checklists and clinical workflow inputs. Further specialist validation is planned before supervised clinical deployment.
+
+### 📞 Real-Phone Prototype Testing
+
+An earlier WhatsApp-based prototype was tested on separate phones. In one demonstration:
+
+- the primary hospital declined the referral,
+- the system redirected the request, and
+- the backup hospital confirmed within about one minute.
+
+### ✅ Automated Backend Testing
+
+| Metric | Result |
+|---|---:|
+| Backend tests executed | 67 |
+| Passed | 67 |
+| Failed | 0 |
+| Pass rate | **100%** |
+
+Recorded against commit [`4938990`](https://github.com/Sahil-Bishnoi107/matri-kavach/commit/4938990a4d11296be1aa9c9f1d89b3ad2dae80a2).
+
+Coverage includes hospital routing, readiness evaluation, concurrent ambulance requests, referral state transitions, backup hospital handling, late responses, database migrations, district insights and regression scenarios.
+
+<sub>These results cover the recorded backend test run. Full mobile and field validation remain separate activities.</sub>
+
+---
+
+## 📈 Impact Simulation
+
+### 20,000 Simulated Night-Time Emergencies
+
+The team evaluated the referral approach on synthetic emergency scenarios.
+
+| Performance Indicator | Baseline | Matri-Kavach |
+|---|---:|---:|
+| First hospital ready | 52% | **97%** |
+| Average time to a ready hospital | 131 min | **63 min** |
+| First-hospital readiness improvement | — | **+45 percentage points** |
+| Average time reduction | — | **68 minutes** |
+
+**Modelled outcomes**
+
+- About 52% less average time to reach a ready hospital
+- Higher probability of reaching a prepared facility on the first journey
+- Potential reduction in avoidable repeat transfers
+
+> [!IMPORTANT]
+> **Evidence disclaimer:** These figures are simulation outputs on synthetic data. They are not measured clinical outcomes, verified patient savings or mortality reduction claims.
+
+---
+
+## 💼 Business Model
+
+### District-Level Healthcare Infrastructure
+
+Matri-Kavach follows a proposed **B2G subscription model** designed for district-level adoption.
+
+**Potential customers:** District Health Departments · State Health Missions · Government Healthcare Networks · Maternal Healthcare Programmes · Rural Healthcare Organisations
+
+### Proposed Pricing
+
+| Component | Estimated Value |
+|---|---:|
+| 90-day district pilot | ₹75,000 |
+| Annual district subscription | ₹4,80,000 |
+| Monthly subscription equivalent | ₹40,000 |
+| Estimated monthly delivery cost | ₹25,000 |
+| Supported facilities | Up to 50 |
+| Direct charge to mothers | **₹0** |
+
+### Illustrative Return on Investment
+
+Assuming an avoidable repeat ambulance journey costs ₹1,500:
+
+| Avoided Trips / Month | Estimated Monthly Savings |
+|---|---:|
+| 20 | ₹30,000 |
+| **27** | **₹40,500** |
+| 40 | ₹60,000 |
+| 50 | ₹75,000 |
+
+At these assumptions, avoiding **27 repeat transfers a month** covers the proposed subscription fee through transport savings alone.
+
+<sub>Pricing, operating costs and transport savings require validation with district stakeholders.</sub>
+
+---
+
+## 🗺️ Proposed 90-Day Pilot
+
+**Proposed location:** Ranchi, Jharkhand
+
+**Pilot network:** 5 Primary Health Centres · 2 Community Health Centres · 1 District Hospital · 1 Referral Centre · 1 Ambulance Unit
+
+| Phase | Timeline | Activities |
+|---|---|---|
+| **Preparation** | Days 1–30 | Baseline assessment, clinical review and staff training |
+| **Evaluation** | Days 31–75 | Shadow monitoring and approved supervised testing |
+| **Assessment** | Days 76–90 | Impact measurement, cost analysis and stakeholder feedback |
+
+**Success metrics:** first-facility readiness rate · hospital confirmation time · repeat referral rate · referral closure rate · readiness mismatch rate · staff adoption · cost per completed referral
+
+<sub>The proposed pilot is subject to institutional approval, clinical review and partner participation.</sub>
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Flutter SDK (Dart ^3.13.5)
+- .NET 9 SDK
+- PostgreSQL
+- Android Studio or the Android SDK
+- Git
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Sahil-Bishnoi107/matri-kavach.git
+cd matri-kavach
 ```
 
-App: `flutter run` uses the Render server. To point a build at another server and stamp it with the git revision:
+### 2. Install Flutter dependencies
 
-```powershell
-flutter build apk --release --dart-define=API_BASE_URL=https://matri-kavach-api-latest.onrender.com/api --dart-define=BUILD_REF=<git short hash>
+```bash
+flutter pub get
 ```
 
-The sign-in screen shows the version, build revision and server, and `GET /api/health` shows the server's revision (`BUILD_REF`, set with `docker build --build-arg BUILD_REF=<git short hash>`). Matching the two tells you a phone and the server run the same code. More server settings are in `backend/README.md`.
+### 3. Configure and start the backend
 
-Tests:
+```bash
+cd backend/MatriKavach.Api
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Database=matri_kavach_dev;Username=YOUR_USER;Password=YOUR_PASSWORD"
+dotnet run --launch-profile http
+```
 
-```powershell
-dotnet test backend\MatriKavach.sln
+API documentation: `http://localhost:5080/swagger`
+
+### 4. Run the mobile app
+
+From the repository root, point the app at your reachable HTTPS development API:
+
+```bash
+flutter run --dart-define=API_BASE_URL=https://your-dev-host.example/api
+```
+
+### 5. Build the release APK
+
+```bash
+flutter build apk --release
+```
+
+Release builds use the configured hosted API.
+
+### 6. Run the automated tests
+
+```bash
+dotnet test backend/MatriKavach.sln
 flutter test
 ```
 
-## Known limits
+<sub>PostgreSQL integration tests need a disposable local database. Check skipped tests when comparing results.</sub>
 
-- Server endpoints do not yet check which role may call them (sign-in exists; per-endpoint role checks are next).
-- Family, blood bank, doctor and district messages are recorded, not delivered (see above).
-- Two roles are planned but not built: district officer and EMT.
-- Drive times are estimates from distance (30 km/h with a road factor), not live ambulance GPS.
-- Two SEND taps at exactly the same moment are not guarded by the database, so a double ambulance booking under that race is still possible. One send at a time is always safe.
-- A lost response is not retried with an operation id: the app says "Not saved" and the user tries again.
+---
 
-## Next
+## 📂 Repository Structure
 
-1. On-device language model for voice check-in.
-2. District officer and EMT screens.
-3. SMS to the family and the blood bank.
-4. Live ambulance location for real arrival times.
+```text
+matri-kavach/
+├── android/
+├── assets/                  # SVGs, fonts, Hindi translations
+├── backend/
+│   ├── MatriKavach.Api/
+│   │   ├── Controllers/
+│   │   ├── Services/
+│   │   ├── Data/
+│   │   └── Dtos/
+│   ├── MatriKavach.Api.Tests/
+│   └── MatriKavach.sln
+├── lib/
+│   ├── Auth/                # sign-in, test accounts
+│   ├── Nurse/               # emergency picker, patient form, proposal
+│   ├── LabourRoom/          # incoming referrals, shift check-in, voice
+│   ├── Driver/              # ambulance trips
+│   ├── District/            # facilities and readiness data
+│   ├── Insights/            # district report, ROI, evidence
+│   ├── Referral/            # referral cases and status
+│   ├── Timeline/
+│   ├── Call/                # SignalR + Agora calling
+│   ├── Common/  Helpers/  Home/  Language/  Networking/
+│   └── main.dart
+├── test/
+├── docs/
+├── pubspec.yaml
+└── README.md
+```
+
+---
+
+## 🔐 Privacy and Responsible Design
+
+Matri-Kavach is built with healthcare privacy and clinical accountability in mind:
+
+- Synthetic demonstration data
+- Role-specific interfaces
+- Secure local token storage
+- Human-reviewed voice input
+- Explainable routing decisions
+- Case-specific referral timelines
+- Server-side readiness revalidation
+
+<sub>Before real-world deployment, additional validation is required for access control, district isolation, notification reliability, data governance and clinical safety.</sub>
+
+---
+
+## 🔮 Future Roadmap
+
+### Phase 1 — Prototype ✅
+
+- [x] Emergency-specific routing
+- [x] Hospital readiness reporting
+- [x] Voice-assisted check-in
+- [x] Primary and backup coordination
+- [x] Ambulance assignment workflow
+- [x] District reporting
+- [x] Financial scenario calculator
+- [x] Hindi and English support
+- [x] Stakeholder interview
+- [x] Automated backend testing
+
+### Phase 2 — Field Readiness
+
+- [ ] Isolated judge and demonstration sessions
+- [ ] Complete role and district access verification
+- [ ] Locked-device notification validation
+- [ ] Multi-hospital supervised pilot
+- [ ] Independent specialist validation
+- [ ] Low-connectivity reliability testing
+
+### Phase 3 — Healthcare Ecosystem Integration
+
+- [ ] ABDM Health Facility Registry
+- [ ] Authorised 108 ambulance integration
+- [ ] e-RaktKosh blood availability integration
+- [ ] Live GPS-based travel estimates
+- [ ] Additional regional languages
+- [ ] Verified external alert delivery
+
+---
+
+## 👥 Team InnoVerse
+
+| Team Member | Responsibility |
+|---|---|
+| **Manas Girdhar** | Team Lead |
+| **Sahil Bishnoi** | App & Backend Development |
+
+**Clinical contribution:** **Moulvi Gufran** — emergency readiness checklists and clinical workflow inputs.
+
+**Special acknowledgement:** We sincerely thank **K. Bharathamma** for sharing her frontline healthcare experience and reviewing our prototype.
+
+---
+
+## 📞 Contact
+
+**Team InnoVerse** · 📧 girdharmanas89@gmail.com · 🏆 iQOO Builders Cup · 🏥 HealthTech Track
+
+---
+
+<div align="center">
+
+### *No mother should be referred twice because nobody knew which hospital was ready.*
+
+**Matri-Kavach** — building a future where every referral begins with readiness.
+
+Made with ❤️ by Team InnoVerse
+
+</div>
