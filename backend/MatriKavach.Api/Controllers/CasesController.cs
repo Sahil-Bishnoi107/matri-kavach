@@ -44,7 +44,16 @@ public class CasesController(ReferralService referrals, IConfiguration config) :
     public async Task<IActionResult> Choose(string code, ChooseRequest req) => await Run(code, id => referrals.Choose(id, req.FacilityId));
 
     [HttpPost("{code}/cancel")]
-    public async Task<IActionResult> Cancel(string code) => await Run(code, referrals.Cancel);
+    public async Task<IActionResult> Cancel(string code)
+    {
+        var id = Mappers.ParseCode(code);
+        if (id == null) return NotFound();
+        var res = await referrals.Cancel(id.Value);
+        if (res == null) return NotFound();
+        // a refused cancel is never a silent 200: the phone must say it did not happen
+        if (res.Status != MatriKavach.Api.Data.Entities.CaseStatus.Cancelled) return Conflict(new { code = "CANNOT_CANCEL", status = res.Status, error = "This referral can no longer be cancelled" });
+        return Ok(res);
+    }
 
     // deletes every case (test data). Needs the X-Admin-Key header to match Auth:AdminKey
     [HttpPost("clear")]

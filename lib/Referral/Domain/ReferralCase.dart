@@ -80,12 +80,13 @@ class ReferralCase{
       events: events,
     );
   }
-  bool get isOpen => status != CaseStatus.closed && status != CaseStatus.discharged && status != CaseStatus.notArrived && status != CaseStatus.cancelled;
-  bool get canCancel => status == CaseStatus.proposed || isWaiting;
+  bool get isOpen => status != CaseStatus.closed && status != CaseStatus.discharged && status != CaseStatus.notArrived && status != CaseStatus.cancelled && status != CaseStatus.transferred;
+  bool get canCancel => status == CaseStatus.draft || status == CaseStatus.proposed || isWaiting;
   bool get isWaiting => status == CaseStatus.sent || status == CaseStatus.escalated;
 
   bool asks(String facilityId){
-    return isWaiting && (primaryId == facilityId || backupId == facilityId);
+    // once the case is with the district a hospital can no longer answer it
+    return isWaiting && stage != "district" && (primaryId == facilityId || backupId == facilityId);
   }
 
   void log(DateTime time,String actor,String type,String text){

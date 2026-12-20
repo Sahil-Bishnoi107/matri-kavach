@@ -1,4 +1,6 @@
 {
+  "Not cancelled. The server refused it or could not be reached.": "रद्द नहीं हुआ। सर्वर ने मना किया या उससे संपर्क नहीं हो सका।",
+  "Not routed · call the doctor, then tap to close": "रूट नहीं हुआ · डॉक्टर को फ़ोन करें, फिर बंद करने के लिए छुएँ",
   "An ambulance is assigned. With no reply in 3:00 the next ready hospital is asked.": "एम्बुलेंस तय हो गई है। 3:00 में जवाब न आए तो अगले तैयार अस्पताल से पूछा जाएगा।",
   "No ambulance is assigned: call 108 control. With no reply in 3:00 the next ready hospital is asked.": "कोई एम्बुलेंस तय नहीं हुई: 108 कंट्रोल को फ़ोन करें। 3:00 में जवाब न आए तो अगले तैयार अस्पताल से पूछा जाएगा।",
   "On the way": "रास्ते में",

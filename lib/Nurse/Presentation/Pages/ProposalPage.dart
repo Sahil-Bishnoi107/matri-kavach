@@ -29,6 +29,7 @@ class ProposalPage extends StatefulWidget {
 class _ProposalPageState extends State<ProposalPage> {
   bool whyOpen = false;
   String? sentFor;
+  bool cancelling = false;
 
   @override
   Widget build(BuildContext context) {
@@ -94,10 +95,10 @@ class _ProposalPageState extends State<ProposalPage> {
     BlocProvider.of<ReferralBloc>(context).add(ChangeProposalEvent(caseId: widget.caseId));
   }
 
-  // not sent yet, so nobody was asked: drop it and go back home
+  // not sent yet, so nobody was asked: drop it, and go back home only once the server has really cancelled it
   void _onCancel(){
+    setState(() {cancelling = true;});
     BlocProvider.of<ReferralBloc>(context).add(CancelCaseEvent(caseId: widget.caseId));
-    Navigator.pop(context);
   }
 
   // the server checks the hospitals again before sending; the page moves on only once the case is really sent
@@ -109,6 +110,16 @@ class _ProposalPageState extends State<ProposalPage> {
   }
 
   void _onReferralState(BuildContext context,ReferralStates state){
+    if(cancelling && state is ActionDoneReferralState && state.action == "cancel" && state.caseId == widget.caseId){
+      cancelling = false;
+      Navigator.pop(context);
+      return;
+    }
+    if(cancelling && state is ActionFailedReferralState && state.action == "cancel" && state.caseId == widget.caseId){
+      setState(() {cancelling = false;});
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr("Not cancelled. The server refused it or could not be reached."))));
+      return;
+    }
     if(sentFor == null){return;}
     if(state is ErrorReferralState || (state is ActionFailedReferralState && state.action == "send")){
       setState(() {sentFor = null;});

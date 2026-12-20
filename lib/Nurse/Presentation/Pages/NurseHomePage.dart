@@ -53,7 +53,7 @@ class _NurseHomePageState extends State<NurseHomePage> {
                 return SafeArea(
                   child: Column(
                     children: [
-                      _header(context, d, open, RoutingEngine.readyCount(d.facilities, d.checkins, d.fullAt, now), hospitals.length),
+                      _header(context, d),
                       Expanded(
                         child: SingleChildScrollView(
                           padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
@@ -119,7 +119,7 @@ String _greeting(){
   return "Good evening";
 }
 
-Widget _header(BuildContext context,DistrictData d,int open,int checkedIn,int hospitals){
+Widget _header(BuildContext context,DistrictData d){
   return Container(
     color: Colors.white,
     padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
@@ -137,28 +137,6 @@ Widget _header(BuildContext context,DistrictData d,int open,int checkedIn,int ho
         Text(tr(_greeting()),style: AppText.small(context),),
         Text(trf("Sister {0}", [d.phc.nurse]),style: AppText.heading(context),),
         Text("${d.phc.name} · ${tr("night shift")}",style: AppText.small(context),),
-        const SizedBox(height: 14,),
-        Row(
-          children: [
-            Expanded(child: _summaryTile(context, "$open", open == 1 ? "mother on the way" : "mothers on the way", true)),
-            const SizedBox(width: 8,),
-            Expanded(child: _summaryTile(context, trf("{0} of {1}", [checkedIn, hospitals]), "hospitals checked in", false)),
-          ],
-        ),
-      ],
-    ),
-  );
-}
-
-Widget _summaryTile(BuildContext context,String value,String label,bool lead){
-  return Container(
-    padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 10),
-    color: lead ? const Color(0xFFECEFFD) : const Color(0xFFF6F7FB),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(value,style: AppText.title(context, color: lead ? const Color(0xFF2E3790) : const Color(0xFF1B1F4B),weight: FontWeight.w700),),
-        Text(tr(label),maxLines: 1,overflow: TextOverflow.ellipsis,style: AppText.small(context, color: lead ? const Color(0xFF4A5090) : const Color(0xFF6B7080)),),
       ],
     ),
   );
@@ -264,6 +242,7 @@ Widget _routeLine(BuildContext context,double progress,String from,String to){
 // the case's state in plain words, as the nurse needs it
 String _statusText(ReferralCase c,DistrictData d,DateTime now){
   if(c.status == CaseStatus.proposed){return tr("Not sent yet · tap to send or cancel");}
+  if(c.status == CaseStatus.draft){return tr("Not routed · call the doctor, then tap to close");}
   if(c.isWaiting && c.stage == "choose"){return tr("Both said yes · choose the hospital");}
   if(c.isWaiting && c.deadline != null){
     int left = c.deadline!.difference(now).inSeconds;

@@ -106,8 +106,9 @@ class _CheckinPageState extends State<CheckinPage> {
     VoiceResult? res = await Navigator.push(context, MaterialPageRoute(builder: (_) => VoiceCheckinPage(current: Map<String, bool?>.from(items))));
     if(res == null || !mounted){return;}
     Set<String> ch = {};
+    // a spoken "not known" clears the old answer too, so last shift's yes is not carried over
     res.draft.items.forEach((id, v){
-      if(v != null){
+      if(v != null || res.draft.unknown.contains(id)){
         if(items[id] != v){ch.add(id);}
         items[id] = v;
       }

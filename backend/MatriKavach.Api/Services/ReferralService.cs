@@ -246,13 +246,49 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
         c.Log(now, "System", "DISTRICT", $"Recorded, not sent: district officer to be told about case {c.Code} (no patient name).");
     }
 
-    public async Task<CaseDto?> Reply(int id, HospitalReplyRequest req)
+    public Task<CaseDto?> Reply(int id, HospitalReplyRequest req) => Decide(() => ReplyOnce(id, req));
+
+    // the nurse's pick when the first choice is slower than the held backup
+    public Task<CaseDto?> Choose(int id, string facilityId) => Decide(() => ChooseOnce(id, facilityId));
+
+    // A decision that confirms a hospital is kept only if that hospital did not press FULL while the server was deciding.
+    // On Postgres the decision and the check share one transaction: if FULL came in between, it is rolled back and made again on fresh data.
+    async Task<CaseDto?> Decide(Func<Task<ReferralCase?>> once)
+    {
+        for (int i = 0; ; i++)
+        {
+            await using var tx = db.Database.IsRelational() ? await db.Database.BeginTransactionAsync() : null;
+            var c = await once();
+            if (c == null) return null;
+            await db.SaveChangesAsync();
+            if (i < 2 && c.ConfirmedId != null && c.Stage == "" && await IsFullNow(c.ConfirmedId))
+            {
+                if (tx != null)
+                {
+                    await tx.RollbackAsync();
+                    db.ChangeTracker.Clear();
+                    continue;
+                }
+            }
+            if (tx != null) await tx.CommitAsync();
+            return c.ToDto();
+        }
+    }
+
+    async Task<bool> IsFullNow(string facilityId)
+    {
+        var fullAt = await db.Facilities.AsNoTracking().Where(f => f.Id == facilityId).Select(f => f.FullAt).FirstOrDefaultAsync();
+        return fullAt != null && DateTime.UtcNow - fullAt.Value < RoutingEngine.FullLength;
+    }
+
+    async Task<ReferralCase?> ReplyOnce(int id, HospitalReplyRequest req)
     {
         var c = await Cases().FirstOrDefaultAsync(x => x.Id == id);
         if (c == null) return null;
-        var asks = c.IsWaiting && (c.PrimaryId == req.FacilityId || c.BackupId == req.FacilityId);
+        // once a case is with the district, a late or repeated reply reopens nothing
+        var asks = c.IsWaiting && c.Stage != "district" && (c.PrimaryId == req.FacilityId || c.BackupId == req.FacilityId);
         // a "ready in" with no usable minutes changes nothing (the controller answers 400 first)
-        if (!asks || !ValidReply(req.Reply, req.Minutes)) return c.ToDto();
+        if (!asks || !ValidReply(req.Reply, req.Minutes)) return c;
         int? minutes = req.Reply == 2 ? req.Minutes : null;
         var d = await Load();
         var now = DateTime.UtcNow;
@@ -266,7 +302,12 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
         else if (req.FacilityId == c.PrimaryId)
         {
             if (req.Reply == 3) PrimaryFailed(c, d, now);
-            else if (c.Stage == "choose") { }
+            else if (c.Stage == "choose")
+            {
+                // a new time during the choice replaces the old one; the nurse still chooses
+                c.ReadyInMin = minutes;
+                LogTimes(c, d, now);
+            }
             else if (c.BackupHeld && c.BackupId != null && StatusOf(d, c, c.BackupId, now).IsReady && TreatIn(d, c.BackupId, c.BackupMinutes) < TreatIn(d, req.FacilityId, minutes))
             {
                 // the held backup could treat her sooner: both stay held and the nurse picks, the app never picks for her
@@ -286,6 +327,11 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
                     DropBackup(c, d, now, $"{d.Name(c.BackupId)} withdrew.");
                     OneLeft(c, d, now);
                 }
+                else
+                {
+                    c.BackupMinutes = minutes;
+                    LogTimes(c, d, now);
+                }
             }
             else if (req.Reply != 3)
             {
@@ -300,16 +346,17 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
                 AskNewBackup(c, d, now);
             }
         }
-        await db.SaveChangesAsync();
-        return c.ToDto();
+        return c;
     }
 
-    // the nurse's pick when the first choice is slower than the held backup
-    public async Task<CaseDto?> Choose(int id, string facilityId)
+    static void LogTimes(ReferralCase c, District d, DateTime now)
+        => c.Log(now, "Engine", "CHOOSE", $"Times updated: {d.Name(c.PrimaryId)} about {TreatIn(d, c.PrimaryId!, c.ReadyInMin)} min{(c.BackupId != null ? $", {d.Name(c.BackupId)} about {TreatIn(d, c.BackupId, c.BackupMinutes)} min" : "")}. The nurse chooses.");
+
+    async Task<ReferralCase?> ChooseOnce(int id, string facilityId)
     {
         var c = await Cases().FirstOrDefaultAsync(x => x.Id == id);
         if (c == null) return null;
-        if (c.Stage != "choose" || (facilityId != c.PrimaryId && facilityId != c.BackupId)) return c.ToDto();
+        if (c.Stage != "choose" || (facilityId != c.PrimaryId && facilityId != c.BackupId)) return c;
         var d = await Load();
         var now = DateTime.UtcNow;
         if (!StatusOf(d, c, facilityId, now).IsReady)
@@ -322,8 +369,7 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
                 OneLeft(c, d, now);
             }
             else PrimaryFailed(c, d, now);
-            await db.SaveChangesAsync();
-            return c.ToDto();
+            return c;
         }
         c.Log(now, $"Nurse {d.Phc.Nurse}", "CHOSEN", $"Nurse chose {d.Name(facilityId)}.");
         if (facilityId == c.BackupId)
@@ -332,10 +378,8 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
             Confirm(c, d, facilityId, c.BackupMinutes, now);
         }
         else Confirm(c, d, facilityId, c.ReadyInMin, now);
-        await db.SaveChangesAsync();
-        return c.ToDto();
+        return c;
     }
-
     // every "yes" goes through here: a hospital that pressed FULL, lost its check-in or ran out of her blood since it was asked is not confirmed
     static bool TryConfirm(ReferralCase c, District d, string facilityId, int? minutes, DateTime now)
     {
@@ -495,7 +539,7 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
         if (!c.CanCancel) return c.ToDto();
         var d = await Load();
         var now = DateTime.UtcNow;
-        bool wasSent = c.Status != CaseStatus.Proposed;
+        bool wasSent = c.IsWaiting;
         c.Status = CaseStatus.Cancelled;
         c.Deadline = null;
         c.Stage = "";

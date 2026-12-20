@@ -50,9 +50,9 @@ public class ReferralCase
     public List<CaseEventLog> Events { get; set; } = [];
 
     public string Code => $"MK-{1000 + Id}";
-    public bool IsOpen => Status != CaseStatus.Closed && Status != CaseStatus.Discharged && Status != CaseStatus.NotArrived && Status != CaseStatus.Cancelled;
+    public bool IsOpen => Status != CaseStatus.Closed && Status != CaseStatus.Discharged && Status != CaseStatus.NotArrived && Status != CaseStatus.Cancelled && Status != CaseStatus.Transferred;
     // the nurse can still call it off: nothing sent yet, or sent but no hospital has said yes
-    public bool CanCancel => Status == CaseStatus.Proposed || Status == CaseStatus.Sent || Status == CaseStatus.Escalated;
+    public bool CanCancel => Status == CaseStatus.Draft || Status == CaseStatus.Proposed || Status == CaseStatus.Sent || Status == CaseStatus.Escalated;
     public bool IsWaiting => Status == CaseStatus.Sent || Status == CaseStatus.Escalated;
 
     public void Log(DateTime time, string actor, string type, string text)

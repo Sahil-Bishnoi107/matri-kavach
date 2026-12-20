@@ -72,7 +72,7 @@ class _CaseStatusPageState extends State<CaseStatusPage> {
                               ],
                             ),
                           ),
-                          if(c.canCancel) CancelReferralLink(sent: true,onConfirm: _onCancel,),
+                          if(c.canCancel) CancelReferralLink(sent: c.isWaiting,onConfirm: _onCancel,),
                           SizedBox(height: height*0.015,),
                           if(c.ambulanceId != null && c.status != CaseStatus.cancelled) _ambulanceRow(context, d.ambulances.firstWhere((a) => a.id == c.ambulanceId).name, d.phc.name, c.sentAt),
                           if(c.status == CaseStatus.confirmed || c.status == CaseStatus.teamReady) SizedBox(height: height*0.015,),
@@ -106,7 +106,7 @@ class _CaseStatusPageState extends State<CaseStatusPage> {
 
   void _onReferralState(BuildContext context,ReferralStates state){
     if(state is ActionFailedReferralState && state.caseId == widget.caseId){
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr("Not saved. Check the internet and try again."))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(state.action == "cancel" ? "Not cancelled. The server refused it or could not be reached." : "Not saved. Check the internet and try again."))));
     }
   }
 
