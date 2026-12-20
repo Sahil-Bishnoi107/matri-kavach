@@ -29,6 +29,7 @@ class _InsightsPageState extends State<InsightsPage> {
   String source = "sample";
   int tab = 0;
   bool copying = false;
+  int sourceRevision = 0;
 
   @override
   void initState() {
@@ -80,13 +81,13 @@ class _InsightsPageState extends State<InsightsPage> {
 
   void _onSample(){
     if(source == "sample"){return;}
-    setState(() {source = "sample";});
+    setState(() {sourceRevision++; source = "sample";});
     BlocProvider.of<InsightsBloc>(context).add(LoadInsightsEvent(source: source));
   }
 
   void _onLive(){
     if(source == "live"){return;}
-    setState(() {source = "live";});
+    setState(() {sourceRevision++; source = "live";});
     BlocProvider.of<InsightsBloc>(context).add(LoadInsightsEvent(source: source));
   }
 
@@ -108,10 +109,14 @@ class _InsightsPageState extends State<InsightsPage> {
 
   // the CSV goes on the clipboard, ready to paste into a spreadsheet or a message
   Future<void> _onCopyCsv()async{
+    if(copying){return;}
+    int revision = sourceRevision;
     setState(() {copying = true;});
     var res = await sl<InsightsRepo>().getGapsCsv(source);
     if(!mounted){return;}
     setState(() {copying = false;});
+    // the source was switched, or the page left, while the CSV was loading: drop it
+    if(revision != sourceRevision || ModalRoute.of(context)?.isCurrent != true){return;}
     if(res.statusCode != 200){
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr("Report not copied. Check the internet and try again."))));
       return;

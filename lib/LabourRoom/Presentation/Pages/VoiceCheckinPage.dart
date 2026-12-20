@@ -29,11 +29,10 @@ class _VoiceCheckinPageState extends State<VoiceCheckinPage> {
   bool hindiMissing = false;
   String locale = "hi_IN";
   String transcript = "";
-  // the phone ends a listen on its own after a short silence; until the nurse taps stop it is started again and the words are kept
-  // heard: every finished piece so far; partial: the piece being spoken now. The phone can start a new piece after a pause and forget the old one, so finished pieces are saved here
+  // hold to talk: listening is true only while the mic is held; each hold adds to the note
+  // heard: every finished piece so far; partial: the piece being spoken now
   String heard = "";
   String partial = "";
-  bool userStopped = false;
   bool restarting = false;
   int failedRestarts = 0;
   String? error;
@@ -63,7 +62,13 @@ class _VoiceCheckinPageState extends State<VoiceCheckinPage> {
       body: PageFrame(
         title: "Voice check-in",
         subtitle: "Speak the shift note, then check the list",
-        bottom: draft == null ? null : Column(
+        bottom: draft == null ? (transcript.trim().isEmpty || listening ? null : Row(
+          children: [
+            Expanded(child: BigButton(label: "Clear",color: const Color(0xFF333333),outlined: true,onTap: _onClear,)),
+            const SizedBox(width: 10,),
+            Expanded(flex: 2,child: BigButton(label: "Check the list",color: const Color(0xFF2E3790),icon: Icons.checklist_rounded,onTap: _onReadNote,)),
+          ],
+        )) : Column(
           children: [
             BigButton(label: "Confirm",color: const Color(0xFF2E3790),icon: Icons.check_circle_rounded,onTap: _onConfirm,),
             const SizedBox(height: 8,),
@@ -85,12 +90,12 @@ class _VoiceCheckinPageState extends State<VoiceCheckinPage> {
                     if(draft == null) _languageRow(context, locale, _onLocale),
                     if(draft == null && hindiMissing && locale == "hi_IN") _note(context, "Hindi speech isn't set up on this phone. Pick English or type the note."),
                     if(draft == null) SizedBox(height: height*0.03,),
-                    if(draft == null) Center(child: _micButton(height, context, listening, _onMic)),
+                    if(draft == null) Center(child: _micButton(height, context, listening, _onHoldStart, _onHoldEnd)),
                     if(draft == null) SizedBox(height: height*0.015,),
-                    if(draft == null && error == null) Center(child: Text(listening ? tr("Listening... tap stop when you are done") : (sttReady ? tr("Tap the mic and speak the shift note") : tr("Speech not available here: type the note below")),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF777777),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),)),
+                    if(draft == null && error == null) Center(child: Text(_hint(),textAlign: TextAlign.center,style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF777777),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),)),
                     if(error != null) _note(context, error!),
-                    if(draft == null && !listening) SizedBox(height: height*0.02,),
-                    if(draft == null && !listening) _howToSpeak(context, locale),
+                    if(draft == null && !listening && transcript.isEmpty) SizedBox(height: height*0.02,),
+                    if(draft == null && !listening && transcript.isEmpty) _howToSpeak(context, locale),
                     SizedBox(height: height*0.02,),
                     _transcriptBox(context, transcript),
                     if(draft == null) SizedBox(height: height*0.015,),
@@ -126,26 +131,32 @@ class _VoiceCheckinPageState extends State<VoiceCheckinPage> {
     }
   }
 
+  String _hint(){
+    if(!sttReady){return tr("Speech not available here: type the note below");}
+    if(listening){return tr("Listening... let go to pause");}
+    if(transcript.isEmpty){return tr("Hold the mic and speak the shift note");}
+    return tr("Hold again to add more, or tap Check the list");
+  }
+
   void _onSpeechError(SpeechRecognitionError e){
     if(!mounted){return;}
-    // silence is not the end: keep listening until the nurse taps stop
     bool silence = e.errorMsg == "error_no_match" || e.errorMsg == "error_speech_timeout" || e.errorMsg == "error_client" || e.errorMsg == "error_busy" || e.errorMsg == "error_recognizer_busy";
-    if(listening && !userStopped && silence && failedRestarts < 5){
+    // still held: the phone ended the listen on its own, so listen again
+    if(listening && silence && failedRestarts < 5){
       _restart();
       return;
     }
-    bool wasListening = listening;
-    setState(() { listening = false; });
-    // it stopped early but heard something: use what it heard
-    if(wasListening && transcript.trim().isNotEmpty && draft == null){
-      _extract(transcript);
+    _keepPartial();
+    // a hold with nothing said, after earlier pieces, is not worth an error
+    if(silence && heard.isNotEmpty){
+      setState(() { listening = false; transcript = heard; });
       return;
     }
-    setState(() { error = _errorText(e.errorMsg); });
+    setState(() { listening = false; error = _errorText(e.errorMsg); });
   }
 
   String _errorText(String code){
-    if(code == "error_no_match" || code == "error_speech_timeout"){return "Didn't hear anything. Tap the mic and speak again.";}
+    if(code == "error_no_match" || code == "error_speech_timeout"){return "Didn't hear anything. Hold the mic and speak again.";}
     if(code == "error_language_not_supported" || code == "error_language_unavailable"){return "Hindi speech isn't set up on this phone. Pick English or type the note.";}
     if(code.startsWith("error_network") || code == "error_server_disconnected" || code == "error_server"){return "No internet. Connect, or type the note.";}
     if(code == "error_permission" || code == "error_insufficient_permissions"){return "Microphone permission is off. Allow it in Settings, or type the note.";}
@@ -155,13 +166,12 @@ class _VoiceCheckinPageState extends State<VoiceCheckinPage> {
   void _onSpeechStatus(String status){
     if(!mounted){return;}
     if(status == "done" || status == "notListening"){
-      if(listening && !userStopped){
+      if(listening){
         _restart();
         return;
       }
-      bool wasListening = listening;
-      setState(() { listening = false; });
-      if(wasListening && transcript.trim().isNotEmpty && draft == null){_extract(transcript);}
+      _keepPartial();
+      setState(() { transcript = heard; });
     }
   }
 
@@ -172,25 +182,42 @@ class _VoiceCheckinPageState extends State<VoiceCheckinPage> {
     });
   }
 
-  Future<void> _onMic()async{
-    if(!sttReady){return;}
-    if(listening){
-      userStopped = true;
-      await stt.stop();
-      // stop() may not report back when the phone had already paused between listens
-      if(listening && !stt.isListening){_onSpeechStatus("done");}
-      return;
-    }
+  // finger down on the mic: listen and add to what is already there
+  Future<void> _onHoldStart()async{
+    if(!sttReady || listening || draft != null){return;}
+    tts.stop();
+    _keepPartial();
     setState(() {
-      transcript = "";
-      heard = "";
-      partial = "";
       failedRestarts = 0;
-      userStopped = false;
       error = null;
       listening = true;
     });
     await _listen();
+    // let go before the phone was ready
+    if(!listening){await stt.stop();}
+  }
+
+  // finger up: stop this piece; the last words still arrive after stop and are kept
+  Future<void> _onHoldEnd()async{
+    if(!listening){return;}
+    setState(() { listening = false; });
+    await stt.stop();
+  }
+
+  void _onReadNote(){
+    _keepPartial();
+    if(heard.trim().isEmpty){return;}
+    setState(() { transcript = heard; });
+    _extract(transcript);
+  }
+
+  void _onClear(){
+    setState(() {
+      heard = "";
+      partial = "";
+      transcript = "";
+      error = null;
+    });
   }
 
   Future<void> _listen()async{
@@ -208,7 +235,7 @@ class _VoiceCheckinPageState extends State<VoiceCheckinPage> {
     failedRestarts++;
     await Future.delayed(const Duration(milliseconds: 300));
     restarting = false;
-    if(!mounted || !listening || userStopped || stt.isListening){return;}
+    if(!mounted || !listening || stt.isListening){return;}
     await _listen();
   }
 
@@ -278,6 +305,8 @@ class _VoiceCheckinPageState extends State<VoiceCheckinPage> {
     setState(() {
       draft = null;
       transcript = "";
+      heard = "";
+      partial = "";
       typedController.clear();
     });
   }
@@ -338,19 +367,21 @@ Widget _langChip(BuildContext context,String label,bool selected,VoidCallback on
   );
 }
 
-Widget _micButton(double height,BuildContext context,bool listening,VoidCallback onTap){
-  return InkWell(
-    onTap: onTap,
-    customBorder: const CircleBorder(),
+// raw pointer events, so listening starts the moment the finger touches and stops when it lifts
+Widget _micButton(double height,BuildContext context,bool listening,VoidCallback onDown,VoidCallback onUp){
+  return Listener(
+    onPointerDown: (_) => onDown(),
+    onPointerUp: (_) => onUp(),
+    onPointerCancel: (_) => onUp(),
     child: AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
+      duration: const Duration(milliseconds: 200),
       height: height*0.15,width: height*0.15,
       decoration: BoxDecoration(
-        color: listening ? const Color(0xFF2E3790) : const Color(0xFF2E3790),
+        color: listening ? const Color(0xFFC73E3E) : const Color(0xFF2E3790),
         shape: BoxShape.circle,
-        boxShadow: [BoxShadow(color: (listening ? const Color(0xFF2E3790) : const Color(0xFF2E3790)).withValues(alpha: 0.35),blurRadius: listening ? 40 : 20,spreadRadius: listening ? 10 : 2)],
+        boxShadow: [BoxShadow(color: (listening ? const Color(0xFFC73E3E) : const Color(0xFF2E3790)).withValues(alpha: 0.35),blurRadius: listening ? 40 : 20,spreadRadius: listening ? 10 : 2)],
       ),
-      child: Icon(listening ? Icons.stop_rounded : Icons.mic_rounded,color: Colors.white,size: Responsive.icon(context, 48),),
+      child: Icon(Icons.mic_rounded,color: Colors.white,size: Responsive.icon(context, listening ? 56 : 48),),
     ),
   );
 }

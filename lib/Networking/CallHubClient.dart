@@ -22,7 +22,7 @@ class CallHubClient {
     String root = apiUrl.replaceFirst(RegExp(r"/api/?$"), "");
     String url = "$root/hubs/calls?party=${Uri.encodeQueryComponent(party)}";
     MessageHeaders headers = MessageHeaders();
-    headers.setHeaderValue("ngrok-skip-browser-warning", "true");
+    if(useDevTunnel){headers.setHeaderValue("ngrok-skip-browser-warning", "true");}
     _hub = HubConnectionBuilder()
         .withUrl(url,options: HttpConnectionOptions(headers: headers))
         .withAutomaticReconnect()

@@ -66,16 +66,39 @@ public class Advanced
       var o=new DbContextOptionsBuilder<AppDbContext>().UseNpgsql($"Host={Environment.GetEnvironmentVariable("PGHOST")};Port={PgFactAttribute.Port};Username=mk;Database=upgradecheck").Options;
       using var db=new AppDbContext(o);
       await db.GetService<IMigrator>().MigrateAsync("20261220120649_Sessions");
-      await SeedData.Apply(db);var s=new ReferralService(db);
-      await s.Create(Pph());await s.Create(Pph());
-      var rows=await db.Cases.ToListAsync();Assert.Equal(2,rows.Count);
-      foreach(var c in rows){c.AmbulanceId="amb_1";c.Status=CaseStatus.Sent;}
-      await db.SaveChangesAsync();await db.Database.MigrateAsync();
+      // Write only Sessions-era columns. The current service also writes newer event fields.
+      await db.Database.ExecuteSqlRawAsync("""
+          INSERT INTO "Cases" ("EmergencyId","PatientName","FamilyPhone","Status","Changed","Tried",
+              "BackupHeld","Stage","Rerouted","CreatedAt","SentAt","AmbulanceId")
+          SELECT 'pph','Synthetic','0000000000','SENT',ARRAY[]::text[],ARRAY[]::text[],
+              false,'reply',false,t,t,'amb_1'
+          FROM (VALUES (TIMESTAMPTZ '2026-11-01 12:00:00+00'),
+                       (TIMESTAMPTZ '2026-11-01 11:00:00+00')) AS seed(t);
+          """);
+      Assert.Equal(2, await db.Database.SqlQueryRaw<int>(
+          """SELECT count(*)::int AS "Value" FROM "Cases" WHERE "AmbulanceId"='amb_1'""").SingleAsync());
+      await db.Database.MigrateAsync();
+      var rows=await db.Cases.OrderBy(x=>x.SentAt).ToListAsync();
+      Assert.Equal(2,rows.Count);
+      Assert.Equal("amb_1",rows[0].AmbulanceId);
+      Assert.Null(rows[1].AmbulanceId);
+      var audit=await db.CaseEvents.SingleAsync(e=>e.Type=="AMBULANCE");
+      Assert.Equal(rows[1].Id,audit.ReferralCaseId);
+      Assert.Null(audit.FacilityId);
+      Assert.Null(audit.Reply);
       rows[1].AmbulanceId="amb_2";await db.SaveChangesAsync();
       using var restart=new AppDbContext(o);await restart.Database.MigrateAsync();
       Assert.Contains("20261220150000_AmbulanceClaim",await restart.Database.GetAppliedMigrationsAsync());
       var n=await restart.Database.SqlQueryRaw<int>("SELECT count(*)::int AS \"Value\" FROM pg_indexes WHERE indexname='IX_Cases_AmbulanceId_Open'").SingleAsync();
       Assert.Equal(1,n);
+      Assert.Contains("20261221090000_DistrictInsights",await restart.Database.GetAppliedMigrationsAsync());
+      Assert.Equal(1,await restart.CaseEvents.CountAsync(e=>e.Type=="AMBULANCE"));
+      var later=await restart.Cases.SingleAsync(x=>x.AmbulanceId=="amb_2");
+      later.AmbulanceId="amb_1";
+      var ex=await Assert.ThrowsAsync<DbUpdateException>(()=>restart.SaveChangesAsync());
+      var pg=Assert.IsType<Npgsql.PostgresException>(ex.InnerException);
+      Assert.Equal("23505",pg.SqlState);
+      Assert.Equal("IX_Cases_AmbulanceId_Open",pg.ConstraintName);
     }
 }
 
