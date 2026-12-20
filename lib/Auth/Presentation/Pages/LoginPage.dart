@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:matri_kavach/Insights/Data/InsightsRepo.dart';
+import 'package:matri_kavach/Insights/Presentation/Bloc/InsightsBloc.dart';
+import 'package:matri_kavach/Insights/Presentation/Pages/InsightsPage.dart';
+import 'package:matri_kavach/ServiceLocator.dart';
 import 'package:matri_kavach/Auth/Domain/Account.dart';
 import 'package:matri_kavach/Auth/Presentation/Bloc/AuthBloc.dart';
 import 'package:matri_kavach/Auth/Presentation/Bloc/AuthEvents.dart';
@@ -117,10 +121,11 @@ void logOut(BuildContext context){
   Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const LoginPage()), (r) => false);
 }
 
-// each role has its own home: the nurse, a hospital's labour room, an ambulance
+// each role has its own home: the nurse, a hospital's labour room, an ambulance, the district officer (reports only, no calls)
 Widget homeFor(Account a){
   if(a.isLabour && a.facilityId != null){return LabourHomePage(facilityId: a.facilityId!);}
   if(a.isAmbulance){return const DriverPage();}
+  if(a.isDistrict){return BlocProvider(create: (context) => InsightsBloc(sl<InsightsRepo>()),child: const InsightsPage());}
   return const NurseHomePage();
 }
 

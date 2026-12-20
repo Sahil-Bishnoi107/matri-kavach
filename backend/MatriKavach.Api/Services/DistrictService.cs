@@ -34,6 +34,7 @@ public class DistrictService(AppDbContext db, IConfiguration? config = null)
         c.Time = DateTime.UtcNow;
         c.By = req.By;
         c.Source = req.Source == "voice" ? "voice" : "manual";
+        db.CheckinHistory.Add(new CheckinHistory { FacilityId = c.FacilityId, ItemsJson = c.ItemsJson, BloodUnitsJson = c.BloodUnitsJson, NursesOnDuty = c.NursesOnDuty, Time = c.Time, Source = c.Source });
         await db.SaveChangesAsync();
         return await Get();
     }
@@ -43,6 +44,7 @@ public class DistrictService(AppDbContext db, IConfiguration? config = null)
         var f = await db.Facilities.FindAsync(facilityId);
         if (f == null) return null;
         f.FullAt = isFull ? DateTime.UtcNow : null;
+        db.CapacityEvents.Add(new CapacityEvent { FacilityId = facilityId, IsFull = isFull, At = DateTime.UtcNow });
         await db.SaveChangesAsync();
         return await Get();
     }

@@ -6,7 +6,7 @@ public class Account
     public int Id { get; set; }
     public string Phone { get; set; } = ""; // 10 digits, no spaces
     public string Name { get; set; } = "";
-    public string Role { get; set; } = ""; // nurse | labour | ambulance
+    public string Role { get; set; } = ""; // nurse | labour | ambulance | district
     public string? FacilityId { get; set; } // the hospital, for a labour room
     public string PasswordHash { get; set; } = "";
     public string PasswordSalt { get; set; } = "";

@@ -12,6 +12,7 @@ class AuthBloc extends Bloc<AuthEvents, AuthStates>{
       var res = await authRepo.restoreSession();
       if(res.statusCode != 200){ emit(LoggedOutAuthState()); return; }
       Account account = res.data;
+      if(!account.isKnown){ await authRepo.logout(); emit(LoggedOutAuthState()); return; }
       emit(LoggedInAuthState(account: account));
     },);
     on<LoginEvent>((event, emit) async {
@@ -20,6 +21,7 @@ class AuthBloc extends Bloc<AuthEvents, AuthStates>{
       if(res.statusCode == 401 || res.statusCode == 400){ emit(ErrorAuthState(message: "Wrong phone number or password")); return; }
       if(res.statusCode != 200){ emit(ErrorAuthState(message: "Could not reach the server. Try again.")); return; }
       Account account = res.data;
+      if(!account.isKnown){ await authRepo.logout(); emit(ErrorAuthState(message: "This account has no screen in the app.")); return; }
       emit(LoggedInAuthState(account: account));
     },);
     on<LogoutEvent>((event, emit) async {

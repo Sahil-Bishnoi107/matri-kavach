@@ -16,6 +16,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<DeviceToken> DeviceTokens => Set<DeviceToken>();
     public DbSet<Account> Accounts => Set<Account>();
     public DbSet<Session> Sessions => Set<Session>();
+    public DbSet<CheckinHistory> CheckinHistory => Set<CheckinHistory>();
+    public DbSet<CapacityEvent> CapacityEvents => Set<CapacityEvent>();
 
     public const string OpenAmbulanceFilter = "\"AmbulanceId\" IS NOT NULL AND \"Status\" IN ('SENT', 'ESCALATED', 'CONFIRMED', 'TEAM_READY', 'ARRIVED')";
 
@@ -38,5 +40,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         b.Entity<Account>().HasIndex(a => a.Phone).IsUnique();
         b.Entity<Session>().HasIndex(s => s.Token).IsUnique();
         b.Entity<Session>().HasIndex(s => s.AccountId);
+        b.Entity<CheckinHistory>().HasIndex(h => new { h.FacilityId, h.Time });
+        b.Entity<CapacityEvent>().HasIndex(e => new { e.FacilityId, e.At });
+        b.Entity<CaseEventLog>().HasIndex(e => new { e.Type, e.Time });
     }
 }

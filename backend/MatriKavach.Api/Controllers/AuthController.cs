@@ -39,7 +39,7 @@ public class AuthController(AuthService auth, IConfiguration config) : Controlle
         return err switch
         {
             AuthError.Exists => Conflict(new { error = "An account with this phone already exists" }),
-            AuthError.Invalid => BadRequest(new { error = "Need a 10-digit phone, a name, role nurse/labour/ambulance (labour needs a facilityId) and a password of at least 8 characters" }),
+            AuthError.Invalid => BadRequest(new { error = "Need a 10-digit phone, a name, role nurse/labour/ambulance/district (labour needs a facilityId) and a password of at least 8 characters" }),
             _ => Ok(res),
         };
     }

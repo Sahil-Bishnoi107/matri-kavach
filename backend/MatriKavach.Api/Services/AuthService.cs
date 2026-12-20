@@ -13,7 +13,9 @@ public class AuthService(AppDbContext db)
     public const string Nurse = "nurse";
     public const string Labour = "labour";
     public const string Ambulance = "ambulance";
-    static readonly string[] Roles = [Nurse, Labour, Ambulance];
+    // the district officer only reads reports: no calls, no case actions
+    public const string District = "district";
+    static readonly string[] Roles = [Nurse, Labour, Ambulance, District];
 
     // "+91 90000 00001" and "9000000001" are the same phone
     public static string CleanPhone(string phone)
@@ -101,7 +103,9 @@ public class AuthService(AppDbContext db)
     {
         Labour => PartyDirectory.LabourPrefix + a.FacilityId,
         Ambulance => PartyDirectory.Driver,
-        _ => PartyDirectory.Nurse,
+        Nurse => PartyDirectory.Nurse,
+        // the district officer and any unknown role get no call party
+        _ => "",
     };
 
     static AccountDto ToDto(Account a) => new(a.Phone, a.Name, a.Role, a.FacilityId, PartyOf(a));

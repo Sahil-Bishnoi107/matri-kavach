@@ -7,6 +7,7 @@ import 'package:matri_kavach/Call/Data/CallRepo.dart';
 import 'package:matri_kavach/Call/Data/PushService.dart';
 import 'package:matri_kavach/Call/Presentation/Bloc/CallBloc.dart';
 import 'package:matri_kavach/District/Data/DistrictRepo.dart';
+import 'package:matri_kavach/Insights/Data/InsightsRepo.dart';
 import 'package:matri_kavach/Networking/CallHubClient.dart';
 import 'package:matri_kavach/District/Presentation/Bloc/DistrictBloc.dart';
 import 'package:matri_kavach/Language/Presentation/Bloc/LanguageBloc.dart';
@@ -24,6 +25,7 @@ void initServiceLocator(){
   sl.registerLazySingleton<AuthRepo>(() => AuthRepo(sl<Dio>(), sl<SecureStorage>()));
   sl.registerLazySingleton<DistrictRepo>(() => DistrictRepo(sl<Dio>()));
   sl.registerLazySingleton<ReferralRepo>(() => ReferralRepo(sl<Dio>(), sl<DistrictRepo>()));
+  sl.registerLazySingleton<InsightsRepo>(() => InsightsRepo(sl<Dio>(), sl<SecureStorage>()));
 
   sl.registerLazySingleton<CallRepo>(() => CallRepo(sl<Dio>()));
   sl.registerLazySingleton<CallHubClient>(() => CallHubClient());

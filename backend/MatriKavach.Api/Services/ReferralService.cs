@@ -178,11 +178,11 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
             c.PrimaryId = proposal.Proposed.FacilityId;
             c.BackupId = proposal.Backup?.FacilityId;
             c.Tried = [.. c.Tried, c.PrimaryId];
-            c.Log(now, "System", "INCOMING", $"INCOMING sent to {d.Name(c.PrimaryId)} (first choice).");
+            c.Log(now, "System", "INCOMING", $"INCOMING sent to {d.Name(c.PrimaryId)} (first choice).", c.PrimaryId);
             if (c.BackupId != null)
             {
                 c.Tried = [.. c.Tried, c.BackupId];
-                c.Log(now, "System", "INCOMING", $"INCOMING sent to {d.Name(c.BackupId)} (BACKUP).");
+                c.Log(now, "System", "INCOMING", $"INCOMING sent to {d.Name(c.BackupId)} (BACKUP).", c.BackupId);
             }
         }
         else if (proposal.Fallback != null)
@@ -242,7 +242,7 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
         c.Tried = [.. c.Tried, fallbackId];
         c.Deadline = now + ReplyWindow;
         c.Stage = "reply";
-        c.Log(now, "System", "ESCALATED", $"Nobody ready. {d.Name(fallbackId)} asked as fallback; it must say yes too.");
+        c.Log(now, "System", "ESCALATED", $"Nobody ready. {d.Name(fallbackId)} asked as fallback; it must say yes too.", fallbackId);
         c.Log(now, "System", "DISTRICT", $"Recorded, not sent: district officer to be told about case {c.Code} (no patient name).");
     }
 
@@ -305,7 +305,7 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
         var d = await Load();
         var now = DateTime.UtcNow;
         var txt = req.Reply == 1 ? "1 All ready" : req.Reply == 2 ? $"2 Ready in {minutes} min" : "3 Not available";
-        c.Log(now, d.Name(req.FacilityId), "REPLY", $"{d.Name(req.FacilityId)} replied: {txt}.");
+        c.Log(now, d.Name(req.FacilityId), "REPLY", $"{d.Name(req.FacilityId)} replied: {txt}.", req.FacilityId, req.Reply);
         if (c.Status == CaseStatus.Escalated)
         {
             if (req.Reply == 3) ToDistrict(c, now, $"Fallback said no. Call the district officer and doctors now (case {c.Code}).");
@@ -460,7 +460,7 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
         if (nb == null) return;
         c.BackupId = nb.Facility.Id;
         c.Tried = [.. c.Tried, nb.Facility.Id];
-        c.Log(now, "System", "INCOMING", $"INCOMING sent to {nb.Facility.Name} (BACKUP).");
+        c.Log(now, "System", "INCOMING", $"INCOMING sent to {nb.Facility.Name} (BACKUP).", nb.Facility.Id);
     }
 
     static void PrimaryFailed(ReferralCase c, District d, DateTime now)

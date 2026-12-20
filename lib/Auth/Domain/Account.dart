@@ -9,6 +9,9 @@ class Account{
   bool get isNurse => role == "nurse";
   bool get isLabour => role == "labour";
   bool get isAmbulance => role == "ambulance";
+  bool get isDistrict => role == "district";
+  // a role this app has no screen for is never treated as a nurse
+  bool get isKnown => isNurse || isLabour || isAmbulance || isDistrict;
 
   factory Account.fromJson(Map<String, dynamic> json){
     return Account(

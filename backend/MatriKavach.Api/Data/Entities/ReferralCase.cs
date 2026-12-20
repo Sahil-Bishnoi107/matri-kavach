@@ -55,9 +55,10 @@ public class ReferralCase
     public bool CanCancel => Status == CaseStatus.Draft || Status == CaseStatus.Proposed || Status == CaseStatus.Sent || Status == CaseStatus.Escalated;
     public bool IsWaiting => Status == CaseStatus.Sent || Status == CaseStatus.Escalated;
 
-    public void Log(DateTime time, string actor, string type, string text)
+    // facilityId and reply make asks and replies countable for the district report, without reading the text
+    public void Log(DateTime time, string actor, string type, string text, string? facilityId = null, int? reply = null)
     {
-        Events.Add(new CaseEventLog { Time = time, Actor = actor, Type = type, Text = text });
+        Events.Add(new CaseEventLog { Time = time, Actor = actor, Type = type, Text = text, FacilityId = facilityId, Reply = reply });
     }
 }
 
@@ -69,4 +70,6 @@ public class CaseEventLog
     public string Actor { get; set; } = "";
     public string Type { get; set; } = "";
     public string Text { get; set; } = "";
+    public string? FacilityId { get; set; } // the hospital asked (INCOMING, ESCALATED) or replying (REPLY)
+    public int? Reply { get; set; } // 1 ready, 2 ready in, 3 not available
 }

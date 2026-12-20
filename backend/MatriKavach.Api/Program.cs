@@ -27,6 +27,7 @@ builder.Services.AddSingleton<PushService>();
 builder.Services.AddScoped<PartyDirectory>();
 builder.Services.AddScoped<CallService>();
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<InsightsService>();
 builder.Services.AddHostedService<MissedCallWorker>();
 
 builder.Services.AddControllers();
