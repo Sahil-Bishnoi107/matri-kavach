@@ -29,6 +29,13 @@ class _VoiceCheckinPageState extends State<VoiceCheckinPage> {
   bool hindiMissing = false;
   String locale = "hi_IN";
   String transcript = "";
+  // the phone ends a listen on its own after a short silence; until the nurse taps stop it is started again and the words are kept
+  // heard: every finished piece so far; partial: the piece being spoken now. The phone can start a new piece after a pause and forget the old one, so finished pieces are saved here
+  String heard = "";
+  String partial = "";
+  bool userStopped = false;
+  bool restarting = false;
+  int failedRestarts = 0;
   String? error;
   CheckinDraft? draft;
   
@@ -80,7 +87,7 @@ class _VoiceCheckinPageState extends State<VoiceCheckinPage> {
                     if(draft == null) SizedBox(height: height*0.03,),
                     if(draft == null) Center(child: _micButton(height, context, listening, _onMic)),
                     if(draft == null) SizedBox(height: height*0.015,),
-                    if(draft == null && error == null) Center(child: Text(listening ? tr("Listening... speak for up to 30 seconds") : (sttReady ? tr("Tap the mic and speak the shift note") : tr("Speech not available here: type the note below")),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF777777),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),)),
+                    if(draft == null && error == null) Center(child: Text(listening ? tr("Listening... tap stop when you are done") : (sttReady ? tr("Tap the mic and speak the shift note") : tr("Speech not available here: type the note below")),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF777777),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),)),
                     if(error != null) _note(context, error!),
                     if(draft == null && !listening) SizedBox(height: height*0.02,),
                     if(draft == null && !listening) _howToSpeak(context, locale),
@@ -121,6 +128,12 @@ class _VoiceCheckinPageState extends State<VoiceCheckinPage> {
 
   void _onSpeechError(SpeechRecognitionError e){
     if(!mounted){return;}
+    // silence is not the end: keep listening until the nurse taps stop
+    bool silence = e.errorMsg == "error_no_match" || e.errorMsg == "error_speech_timeout" || e.errorMsg == "error_client" || e.errorMsg == "error_busy" || e.errorMsg == "error_recognizer_busy";
+    if(listening && !userStopped && silence && failedRestarts < 5){
+      _restart();
+      return;
+    }
     bool wasListening = listening;
     setState(() { listening = false; });
     // it stopped early but heard something: use what it heard
@@ -142,6 +155,10 @@ class _VoiceCheckinPageState extends State<VoiceCheckinPage> {
   void _onSpeechStatus(String status){
     if(!mounted){return;}
     if(status == "done" || status == "notListening"){
+      if(listening && !userStopped){
+        _restart();
+        return;
+      }
       bool wasListening = listening;
       setState(() { listening = false; });
       if(wasListening && transcript.trim().isNotEmpty && draft == null){_extract(transcript);}
@@ -158,22 +175,57 @@ class _VoiceCheckinPageState extends State<VoiceCheckinPage> {
   Future<void> _onMic()async{
     if(!sttReady){return;}
     if(listening){
+      userStopped = true;
       await stt.stop();
+      // stop() may not report back when the phone had already paused between listens
+      if(listening && !stt.isListening){_onSpeechStatus("done");}
       return;
     }
     setState(() {
       transcript = "";
+      heard = "";
+      partial = "";
+      failedRestarts = 0;
+      userStopped = false;
       error = null;
       listening = true;
     });
+    await _listen();
+  }
+
+  Future<void> _listen()async{
     await stt.listen(
       onResult: _onSpeechResult,
-      listenOptions: SpeechListenOptions(partialResults: true,onDevice: false,listenMode: ListenMode.dictation,localeId: locale,listenFor: const Duration(seconds: 30),pauseFor: const Duration(seconds: 4)),
+      listenOptions: SpeechListenOptions(partialResults: true,onDevice: false,listenMode: ListenMode.dictation,localeId: locale,listenFor: const Duration(minutes: 10),pauseFor: const Duration(minutes: 1)),
     );
   }
 
+  // the phone stopped by itself: keep what was said so far and listen again
+  Future<void> _restart()async{
+    if(restarting){return;}
+    restarting = true;
+    _keepPartial();
+    failedRestarts++;
+    await Future.delayed(const Duration(milliseconds: 300));
+    restarting = false;
+    if(!mounted || !listening || userStopped || stt.isListening){return;}
+    await _listen();
+  }
+
   void _onSpeechResult(SpeechRecognitionResult r){
-    setState(() { transcript = r.recognizedWords; });
+    String w = r.recognizedWords.trim();
+    failedRestarts = 0;
+    // a shorter piece that does not carry on the old one means the phone started a new sentence: save the old one first
+    if(partial.isNotEmpty && w.length < partial.length && !partial.toLowerCase().startsWith(w.toLowerCase())){_keepPartial();}
+    partial = w;
+    if(r.finalResult){_keepPartial();}
+    setState(() { transcript = "$heard $partial".trim(); });
+  }
+
+  void _keepPartial(){
+    if(partial.isEmpty){return;}
+    heard = "$heard $partial".trim();
+    partial = "";
   }
 
   void _onTypedDone(){

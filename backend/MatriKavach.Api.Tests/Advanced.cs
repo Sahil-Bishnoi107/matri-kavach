@@ -33,7 +33,7 @@ public class Advanced
     }
     static async Task<(AppDbContext,AppDbContext,Gate)> Fixture(string name){
       var g=new Gate();
-      var o=new DbContextOptionsBuilder<AppDbContext>().UseNpgsql($"Host={Environment.GetEnvironmentVariable("PGHOST")};Username=mk;Database={name}").AddInterceptors(g).Options;
+      var o=new DbContextOptionsBuilder<AppDbContext>().UseNpgsql($"Host={Environment.GetEnvironmentVariable("PGHOST")};Port={PgFactAttribute.Port};Username=mk;Database={name}").AddInterceptors(g).Options;
       var a=new AppDbContext(o);var b=new AppDbContext(o);await a.Database.MigrateAsync();await SeedData.Apply(a);return(a,b,g);
     }
     [PgFact] public async Task PgAmbulance(){
@@ -63,7 +63,7 @@ public class Advanced
       var newer=await s.Reply(id,new("sdh_kheri",2,120));Assert.Equal(120,newer!.BackupMinutes);
     }
     [PgFact] public async Task UpgradeWithOldDuplicates(){
-      var o=new DbContextOptionsBuilder<AppDbContext>().UseNpgsql($"Host={Environment.GetEnvironmentVariable("PGHOST")};Username=mk;Database=upgradecheck").Options;
+      var o=new DbContextOptionsBuilder<AppDbContext>().UseNpgsql($"Host={Environment.GetEnvironmentVariable("PGHOST")};Port={PgFactAttribute.Port};Username=mk;Database=upgradecheck").Options;
       using var db=new AppDbContext(o);
       await db.GetService<IMigrator>().MigrateAsync("20261220120649_Sessions");
       await SeedData.Apply(db);var s=new ReferralService(db);
@@ -82,7 +82,17 @@ public class Advanced
 // Postgres checks need a disposable local server (see the retest README); without PGHOST they are skipped, never run against Neon
 public sealed class PgFactAttribute : FactAttribute
 {
+    // PGPORT lets the throwaway server sit next to another local Postgres
+    public static string Port => Environment.GetEnvironmentVariable("PGPORT") ?? "5432";
     public PgFactAttribute()
+    {
+        if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PGHOST"))) Skip = "Set PGHOST to a disposable local Postgres to run this";
+    }
+}
+
+public sealed class PgTheoryAttribute : TheoryAttribute
+{
+    public PgTheoryAttribute()
     {
         if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PGHOST"))) Skip = "Set PGHOST to a disposable local Postgres to run this";
     }

@@ -16,6 +16,7 @@ import 'package:matri_kavach/District/Domain/Facility.dart';
 import 'package:matri_kavach/District/Presentation/Bloc/DistrictBloc.dart';
 import 'package:matri_kavach/District/Presentation/Bloc/DistrictEvents.dart';
 import 'package:matri_kavach/District/Presentation/Bloc/DistrictStates.dart';
+import 'package:matri_kavach/Helpers/AppText.dart';
 import 'package:matri_kavach/Helpers/Fonts.dart';
 import 'package:matri_kavach/Helpers/Lang.dart';
 import 'package:matri_kavach/Helpers/Responsive.dart';
@@ -38,6 +39,8 @@ class LabourHomePage extends StatefulWidget {
 
 class _LabourHomePageState extends State<LabourHomePage> {
   Set<String> rung = {};
+  // the switch slides as soon as it is tapped; it holds there until the server agrees, and slides back if the save fails
+  bool? pendingFull;
 
   @override
   void initState() {
@@ -60,7 +63,8 @@ class _LabourHomePageState extends State<LabourHomePage> {
       backgroundColor: const Color(0xFFF6F7FB),
       body: BlocListener<ReferralBloc, ReferralStates>(
         listener: _onReferralState,
-        child: BlocBuilder<DistrictBloc, DistrictStates>(
+        child: BlocConsumer<DistrictBloc, DistrictStates>(
+          listener: _onDistrictState,
           builder: (context, dState) {
             if (dState is LoadedDistrictState) {
               DistrictData d = dState.district;
@@ -90,7 +94,7 @@ class _LabourHomePageState extends State<LabourHomePage> {
                                 SizedBox(height: height*0.014,),
                                 _checkinCard(context, _openCheckin),
                                 SizedBox(height: height*0.014,),
-                                _fullRow(context, isFull, _onFull, _onOpen),
+                                _fullSwitch(context, pendingFull ?? isFull, _onFull, _onOpen),
                                 SizedBox(height: height*0.014,),
                                 CallButton(party: "labour:${widget.facilityId}",),
                                 SizedBox(height: height*0.026,),
@@ -129,6 +133,20 @@ class _LabourHomePageState extends State<LabourHomePage> {
     }
   }
 
+  void _onDistrictState(BuildContext context,DistrictStates state){
+    if(pendingFull == null){return;}
+    if(state is SetFullFailedDistrictState){
+      setState(() {pendingFull = null;});
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr("Not saved. Check the internet and try again."))));
+      return;
+    }
+    if(state is LoadedDistrictState){
+      DateTime? at = state.district.fullAt[widget.facilityId];
+      bool full = at != null && ServerClock.now().difference(at) < RoutingEngine.fullLength;
+      if(full == pendingFull){setState(() {pendingFull = null;});}
+    }
+  }
+
   void _onLogout(){
     confirmSignOut(context);
   }
@@ -142,10 +160,14 @@ class _LabourHomePageState extends State<LabourHomePage> {
   }
 
   void _onFull(){
+    if(pendingFull != null){return;}
+    setState(() {pendingFull = true;});
     BlocProvider.of<DistrictBloc>(context).add(SetFullEvent(facilityId: widget.facilityId,isFull: true));
   }
 
   void _onOpen(){
+    if(pendingFull != null){return;}
+    setState(() {pendingFull = false;});
     BlocProvider.of<DistrictBloc>(context).add(SetFullEvent(facilityId: widget.facilityId,isFull: false));
   }
 
@@ -226,9 +248,9 @@ Widget _checkinCard(BuildContext context,VoidCallback onTap){
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(tr("Shift check-in"),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 17)),),
+                        Text(tr("Shift check-in"),style: AppText.title(context, weight: FontWeight.w700),),
                         const SizedBox(height: 2,),
-                        Text(tr("Speak in Hindi or English · 20 seconds"),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),),
+                        Text(tr("Speak in Hindi or English"),style: AppText.small(context),),
                       ],
                     ),
                   ),
@@ -260,22 +282,26 @@ Widget _readinessCard(double height,double width,BuildContext context,Checkin? c
   List<MapEntry<String, int>> blood = ci == null ? [] : ci.bloodUnits.entries.toList();
   blood.sort((a, b) => b.value.compareTo(a.value));
   String gap = [if(missing.isNotEmpty) trf("No {0}", [tr(missing.first)]), if(no > 1) trf("{0} more missing", [no - 1]), if(blank > 0) trf("{0} not said", [blank])].join(" · ");
+  // plain-text status: full beats everything, then whether this shift has checked in at all
+  String status = isFull ? "Full" : (ci == null ? "No check-in" : (old ? "Check-in is old" : "Checked in"));
+  Color statusColor = isFull ? const Color(0xFFC73E3E) : (ci == null || old ? const Color(0xFFB45309) : const Color(0xFF15803D));
   return Container(
     width: width,
-    padding: const EdgeInsets.all(14),
-    decoration: const BoxDecoration(color: Colors.white,boxShadow: [BoxShadow(color: Color(0x142E3790),blurRadius: 20,offset: Offset(0, 6))]),
+    padding: const EdgeInsets.all(16),
+    color: Colors.white,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
-              height: 64,width: 64,
+              height: 56,width: 56,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  SizedBox.expand(child: CircularProgressIndicator(value: total == 0 ? 0 : yes / total,strokeWidth: 7,color: const Color(0xFF2E3790),backgroundColor: const Color(0xFFECEFFD),strokeCap: StrokeCap.round,)),
-                  Text(total == 0 ? "--" : "$yes/$total",style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
+                  SizedBox.expand(child: CircularProgressIndicator(value: total == 0 ? 0 : yes / total,strokeWidth: 5,color: const Color(0xFF2E3790),backgroundColor: const Color(0xFFECEFFD),)),
+                  Text(total == 0 ? "--" : "$yes/$total",style: AppText.small(context, color: const Color(0xFF1B1F4B),weight: FontWeight.w700),),
                 ],
               ),
             ),
@@ -286,101 +312,114 @@ Widget _readinessCard(double height,double width,BuildContext context,Checkin? c
                 children: [
                   Row(
                     children: [
-                      Flexible(child: Text(tr("Ready tonight"),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 17)),)),
-                      const SizedBox(width: 8,),
-                      StatusPill(status: isFull ? "FULL" : (ci == null || old ? "UNCERTAIN" : "READY")),
+                      Expanded(child: Text(tr("Tonight"),style: AppText.title(context, weight: FontWeight.w700),)),
+                      Text(tr(status),style: AppText.small(context, color: statusColor,weight: FontWeight.w700),),
                     ],
                   ),
-                  const SizedBox(height: 3,),
-                  Text(ci == null ? tr("No check-in this shift: you get no referrals") : "${trf("Checked in {0} by {1}", [DateFormat("HH:mm").format(ci.time), ci.by])}${ci.source == "voice" ? " · ${tr("voice")}" : ""}${old ? " · ${tr("old")}" : ""}",style: TextStyle(fontFamily: Fonts.nunito,color: ci == null || old ? const Color(0xFFC73E3E) : const Color(0xFF6B7080),fontWeight: FontWeight.w500,fontSize: Responsive.font(context, 13)),),
-                  if(gap.isNotEmpty) Text(tr(gap),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFFC73E3E),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 13)),),
+                  const SizedBox(height: 2,),
+                  Text(ci == null ? tr("No check-in this shift: you get no referrals") : "${DateFormat("HH:mm").format(ci.time)} · ${ci.by}${ci.source == "voice" ? " · ${tr("voice")}" : ""}",style: AppText.small(context),),
+                  if(gap.isNotEmpty) const SizedBox(height: 2,),
+                  if(gap.isNotEmpty) Text(gap,style: AppText.small(context, color: const Color(0xFFC73E3E),weight: FontWeight.w700),),
                 ],
               ),
             ),
           ],
         ),
-        if(ci != null) const SizedBox(height: 12,),
+        if(ci != null) const SizedBox(height: 16,),
         if(ci != null) for(String g in Checklists.groups) _groupBar(context, g, ci),
-        if(ci != null) const SizedBox(height: 5,),
+        if(ci != null) const SizedBox(height: 4,),
         if(ci != null) _bloodStrip(context, blood, ci.nursesOnDuty),
       ],
     ),
   );
 }
 
-// one checklist group: name, a bar of how much is ready, and the count
+// one checklist group: name with its count, and the bar under it
 Widget _groupBar(BuildContext context,String group,Checkin ci){
   List<String> ids = Checklists.items.where((i) => i.group == group).map((i) => i.id).toList();
   int total = ids.where((id) => ci.items.containsKey(id)).length;
   int yes = ids.where((id) => ci.items[id] == true).length;
   bool full = total > 0 && yes == total;
-  Color bar = full ? const Color(0xFF2E3790) : const Color(0xFFFF6B6B);
-  Color num = full ? const Color(0xFF2E3790) : const Color(0xFFC73E3E);
+  Color bar = full ? const Color(0xFF2E3790) : const Color(0xFFC73E3E);
   return Padding(
-    padding: const EdgeInsets.only(bottom: 7),
-    child: Row(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(width: 118,child: Text(tr(group),maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF6B7080),fontWeight: FontWeight.w600,fontSize: Responsive.font(context, 12)),)),
-        Expanded(
-          child: Container(
-            height: 6,
-            color: const Color(0xFFECEFFD),
-            alignment: Alignment.centerLeft,
-            child: FractionallySizedBox(widthFactor: total == 0 ? 0 : yes / total,child: Container(color: bar,)),
-          ),
+        Row(
+          children: [
+            Text(tr(group),style: AppText.small(context, color: const Color(0xFF1B1F4B)),),
+            const SizedBox(width: 8,),
+            Text("$yes/$total",style: AppText.small(context, color: bar,weight: FontWeight.w700),),
+          ],
         ),
-        SizedBox(width: 40,child: Text("$yes/$total",textAlign: TextAlign.right,style: TextStyle(fontFamily: Fonts.nunito,color: num,fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 12)),)),
+        const SizedBox(height: 6,),
+        Container(
+          height: 4,
+          color: const Color(0xFFECEFFD),
+          alignment: Alignment.centerLeft,
+          child: FractionallySizedBox(widthFactor: total == 0 ? 0 : yes / total,child: Container(color: bar,)),
+        ),
       ],
     ),
   );
 }
 
 Widget _bloodStrip(BuildContext context,List<MapEntry<String, int>> blood,int nurses){
+  String units = blood.isEmpty ? tr("none given") : blood.take(3).map((b) => "${b.key} ${b.value}").join(" · ");
   return Container(
     width: double.infinity,
-    padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 8),
+    padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 10),
     color: const Color(0xFFF6F7FB),
-    child: Wrap(
-      spacing: 14,
-      runSpacing: 4,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        Text(tr("Blood units"),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF6B7080),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 12)),),
-        for(MapEntry<String, int> b in blood.take(3)) Text("${b.key} ${b.value}",style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF1B1F4B),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
-        Text(trf("{0} nurses", [nurses]),style: TextStyle(fontFamily: Fonts.nunito,color: const Color(0xFF2E3790),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 13)),),
-      ],
-    ),
-  );
-}
-
-Widget _fullRow(BuildContext context,bool isFull,VoidCallback onFull,VoidCallback onOpen){
-  return Container(
-    padding: const EdgeInsets.all(4),
-    color: Colors.white,
     child: Row(
       children: [
-        _segment(context, "Taking mothers", !isFull, const Color(0xFF2E3790), const Color(0xFFECEFFD), isFull ? onOpen : null),
-        _segment(context, "Full for 2 hours", isFull, const Color(0xFFC73E3E), const Color(0xFFFFE9E9), isFull ? null : onFull),
+        Expanded(child: Text("${tr("Blood units")}: $units",style: AppText.small(context, color: const Color(0xFF1B1F4B)),)),
+        Text(trf("{0} nurses", [nurses]),style: AppText.small(context, color: const Color(0xFF2E3790),weight: FontWeight.w700),),
       ],
     ),
   );
 }
 
-Widget _segment(BuildContext context,String label,bool selected,Color fg,Color bg,VoidCallback? onTap){
+// one switch, two sides: the coloured block slides to the side that is on (green taking mothers, red full)
+Widget _fullSwitch(BuildContext context,bool isFull,VoidCallback onFull,VoidCallback onOpen){
+  Color on = isFull ? const Color(0xFFC73E3E) : const Color(0xFF15803D);
+  return Container(
+    height: 56,
+    padding: const EdgeInsets.all(4),
+    color: Colors.white,
+    child: Stack(
+      children: [
+        AnimatedAlign(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+          alignment: isFull ? Alignment.centerRight : Alignment.centerLeft,
+          child: FractionallySizedBox(
+            widthFactor: 0.5,
+            heightFactor: 1,
+            child: AnimatedContainer(duration: const Duration(milliseconds: 220),color: on,),
+          ),
+        ),
+        Row(
+          children: [
+            _switchSide(context, "Taking mothers", !isFull, isFull ? onOpen : null),
+            _switchSide(context, "Full for 2 hours", isFull, isFull ? null : onFull),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+
+Widget _switchSide(BuildContext context,String label,bool selected,VoidCallback? onTap){
   return Expanded(
     child: InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.zero,
-      child: Container(
-        height: 44,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(color: selected ? bg : Colors.transparent,borderRadius: BorderRadius.zero),
-        child: Text(tr(label),style: TextStyle(fontFamily: Fonts.nunito,color: selected ? fg : const Color(0xFF6B7080),fontWeight: FontWeight.w700,fontSize: Responsive.font(context, 15)),),
+      child: Center(
+        child: Text(tr(label),style: AppText.body(context, color: selected ? Colors.white : const Color(0xFF6B7080),weight: FontWeight.w700),),
       ),
     ),
   );
 }
-
 Widget _confirmedTile(BuildContext context,ReferralCase c,DistrictData d,VoidCallback onTeam,VoidCallback onDischarge,void Function(String,String) onFeedback){
   return Container(
     margin: const EdgeInsets.only(bottom: 10),

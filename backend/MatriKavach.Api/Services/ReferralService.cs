@@ -246,39 +246,51 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
         c.Log(now, "System", "DISTRICT", $"Recorded, not sent: district officer to be told about case {c.Code} (no patient name).");
     }
 
-    public Task<CaseDto?> Reply(int id, HospitalReplyRequest req) => Decide(() => ReplyOnce(id, req));
+    public Task<CaseDto?> Reply(int id, HospitalReplyRequest req) => Decide(id, () => ReplyOnce(id, req));
 
     // the nurse's pick when the first choice is slower than the held backup
-    public Task<CaseDto?> Choose(int id, string facilityId) => Decide(() => ChooseOnce(id, facilityId));
+    public Task<CaseDto?> Choose(int id, string facilityId) => Decide(id, () => ChooseOnce(id, facilityId));
 
     // A decision that confirms a hospital is kept only if that hospital did not press FULL while the server was deciding.
     // On Postgres the decision and the check share one transaction: if FULL came in between, it is rolled back and made again on fresh data.
-    async Task<CaseDto?> Decide(Func<Task<ReferralCase?>> once)
+    Task<CaseDto?> Decide(int id, Func<Task<ReferralCase?>> once)
     {
-        for (int i = 0; ; i++)
+        // One service operation owns this scoped context. Keep side effects outside retries.
+        return db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
-            await using var tx = db.Database.IsRelational() ? await db.Database.BeginTransactionAsync() : null;
-            var c = await once();
-            if (c == null) return null;
-            await db.SaveChangesAsync();
-            if (i < 2 && c.ConfirmedId != null && c.Stage == "" && await IsFullNow(c.ConfirmedId))
+            for (int attempt = 1; ; attempt++)
             {
+                if (db.Database.IsRelational()) db.ChangeTracker.Clear();
+                await using var tx = db.Database.IsRelational() ? await db.Database.BeginTransactionAsync() : null;
                 if (tx != null)
                 {
-                    await tx.RollbackAsync();
-                    db.ChangeTracker.Clear();
-                    continue;
+                    await db.Database.ExecuteSqlRawAsync("SET LOCAL lock_timeout = '2s'");
+                    await db.Database.ExecuteSqlInterpolatedAsync(
+                        $"""SELECT "Id" FROM "Cases" WHERE "Id" = {id} FOR UPDATE""");
                 }
+                var c = await once();
+                if (c == null) return null;
+                bool confirming = db.Entry(c).Property(x => x.ConfirmedId).OriginalValue == null
+                    && c.ConfirmedId != null;
+                await db.SaveChangesAsync();
+                if (tx != null && confirming)
+                {
+                    var facility = await db.Facilities
+                        .FromSqlInterpolated($"""SELECT * FROM "Facilities" WHERE "Id" = {c.ConfirmedId} FOR SHARE""")
+                        .AsNoTracking().SingleOrDefaultAsync();
+                    if (facility == null || (facility.FullAt is DateTime full &&
+                        DateTime.UtcNow - full < RoutingEngine.FullLength))
+                    {
+                        await tx.RollbackAsync();
+                        db.ChangeTracker.Clear();
+                        if (attempt >= 3) throw new DbUpdateConcurrencyException("Facility availability changed repeatedly.");
+                        continue;
+                    }
+                }
+                if (tx != null) await tx.CommitAsync();
+                return c.ToDto();
             }
-            if (tx != null) await tx.CommitAsync();
-            return c.ToDto();
-        }
-    }
-
-    async Task<bool> IsFullNow(string facilityId)
-    {
-        var fullAt = await db.Facilities.AsNoTracking().Where(f => f.Id == facilityId).Select(f => f.FullAt).FirstOrDefaultAsync();
-        return fullAt != null && DateTime.UtcNow - fullAt.Value < RoutingEngine.FullLength;
+        });
     }
 
     async Task<ReferralCase?> ReplyOnce(int id, HospitalReplyRequest req)
@@ -502,33 +514,48 @@ public class ReferralService(AppDbContext db, IConfiguration? config = null)
     public async Task ProcessTimeouts()
     {
         var now = DateTime.UtcNow;
-        var due = await Cases().Where(c => (c.Status == CaseStatus.Sent || c.Status == CaseStatus.Escalated) && c.Deadline != null && c.Deadline <= now).ToListAsync();
-        if (due.Count == 0) return;
-        var d = await Load();
-        foreach (var c in due)
+        var ids = await db.Cases.AsNoTracking().Where(c =>
+            (c.Status == CaseStatus.Sent || c.Status == CaseStatus.Escalated)
+            && c.Deadline != null && c.Deadline <= now).Select(c => c.Id).ToListAsync();
+        // one stuck case must not stop the others; it is tried again on the next tick
+        foreach (var id in ids)
         {
-            if (c.Stage == "reply")
+            try { await Decide(id, () => TimeoutOnce(id)); }
+            catch (Exception ex) when (ex is DbUpdateConcurrencyException || ex.GetBaseException() is Npgsql.PostgresException { SqlState: "55P03" })
             {
-                c.Stage = "call";
-                c.Deadline = now + CallWait;
-                c.Log(now, "System", "CALL", $"No reply from {d.Name(c.PrimaryId)} in 2:00. One more minute, then the next ready hospital is asked.");
-            }
-            else if (c.Stage == "call")
-            {
-                c.Log(now, "System", "TIMEOUT", $"Still no answer from {d.Name(c.PrimaryId)}. Moving on.");
-                if (c.Status == CaseStatus.Escalated)
-                {
-                    c.Deadline = null;
-                    c.Stage = "district";
-                    c.Log(now, "System", "DISTRICT", $"Still no answer from the fallback. Call the district officer now (case {c.Code}).");
-                }
-                else
-                {
-                    PrimaryFailed(c, d, now);
-                }
+                Console.WriteLine($"Timeout for case {id} skipped this tick: {ex.GetBaseException().Message}");
+                db.ChangeTracker.Clear();
             }
         }
-        await db.SaveChangesAsync();
+    }
+
+    async Task<ReferralCase?> TimeoutOnce(int id)
+    {
+        var c = await Cases().FirstOrDefaultAsync(x => x.Id == id);
+        var now = DateTime.UtcNow;
+        if (c == null || !c.IsWaiting || c.Deadline == null || c.Deadline > now) return null;
+        var d = await Load();
+        if (c.Stage == "reply")
+        {
+            c.Stage = "call";
+            c.Deadline = now + CallWait;
+            c.Log(now, "System", "CALL", $"No reply from {d.Name(c.PrimaryId)} in 2:00. One more minute, then the next ready hospital is asked.");
+        }
+        else if (c.Stage == "call")
+        {
+            c.Log(now, "System", "TIMEOUT", $"Still no answer from {d.Name(c.PrimaryId)}. Moving on.");
+            if (c.Status == CaseStatus.Escalated)
+            {
+                c.Deadline = null;
+                c.Stage = "district";
+                c.Log(now, "System", "DISTRICT", $"Still no answer from the fallback. Call the district officer now (case {c.Code}).");
+            }
+            else
+            {
+                PrimaryFailed(c, d, now);
+            }
+        }
+        return c;
     }
 
     // only before a hospital has said yes; the hospitals stop seeing it and the ambulance is stood down

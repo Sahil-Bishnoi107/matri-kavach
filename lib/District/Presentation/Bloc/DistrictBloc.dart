@@ -40,7 +40,10 @@ class DistrictBloc extends Bloc<DistrictEvents, DistrictStates>{
 
     on<SetFullEvent>((event, emit) async {
       var res = await districtRepo.setFull(event.facilityId, event.isFull);
-      if(res.statusCode != 200){ emit(ErrorDistrictState()); return; }
+      if(res.statusCode != 200){
+        if(state is LoadedDistrictState){ emit(SetFullFailedDistrictState(district: (state as LoadedDistrictState).district)); }
+        return;
+      }
       DistrictData district = res.data;
       emit(LoadedDistrictState(district: district));
     },);

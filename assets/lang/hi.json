@@ -1,4 +1,9 @@
 {
+  "Speak in Hindi or English": "हिंदी या अंग्रेज़ी में बोलें",
+  "none given": "नहीं बताया",
+  "Check-in is old": "चेक-इन पुराना है",
+  "Tonight": "आज रात",
+  "Listening... tap stop when you are done": "सुन रहे हैं... बोलना पूरा हो जाए तो रोकें दबाएँ",
   "Not cancelled. The server refused it or could not be reached.": "रद्द नहीं हुआ। सर्वर ने मना किया या उससे संपर्क नहीं हो सका।",
   "Not routed · call the doctor, then tap to close": "रूट नहीं हुआ · डॉक्टर को फ़ोन करें, फिर बंद करने के लिए छुएँ",
   "An ambulance is assigned. With no reply in 3:00 the next ready hospital is asked.": "एम्बुलेंस तय हो गई है। 3:00 में जवाब न आए तो अगले तैयार अस्पताल से पूछा जाएगा।",

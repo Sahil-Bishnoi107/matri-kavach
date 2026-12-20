@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using MatriKavach.Api.Dtos;
 using MatriKavach.Api.Helpers;
 using MatriKavach.Api.Services;
@@ -84,7 +85,21 @@ public class CasesController(ReferralService referrals, IConfiguration config) :
     {
         var id = Mappers.ParseCode(code);
         if (id == null) return NotFound();
-        var res = await action(id.Value);
-        return res == null ? NotFound() : Ok(res);
+        try
+        {
+            var res = await action(id.Value);
+            return res == null ? NotFound() : Ok(res);
+        }
+        // the hospital kept changing (FULL) while the server decided: nothing was saved, the phone reloads the case
+        catch (DbUpdateConcurrencyException)
+        {
+            return Conflict(new { code = "FACILITY_CHANGED", error = "The hospital changed while this was saved. Nothing was saved; reload the case." });
+        }
+        // another write held the case or hospital longer than the lock budget: nothing was saved, safe to try again
+        catch (Exception ex) when (ex.GetBaseException() is Npgsql.PostgresException { SqlState: "55P03" })
+        {
+            Response.Headers.RetryAfter = "2";
+            return StatusCode(503, new { code = "BUSY_RETRY", error = "The server was busy with this case. Nothing was saved; try again." });
+        }
     }
 }

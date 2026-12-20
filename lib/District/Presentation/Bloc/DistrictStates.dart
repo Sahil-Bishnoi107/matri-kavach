@@ -19,4 +19,9 @@ class SaveFailedDistrictState extends LoadedDistrictState{
   SaveFailedDistrictState({required super.district});
 }
 
+// pressing FULL / taking mothers did not save: the page slides the switch back
+class SetFullFailedDistrictState extends LoadedDistrictState{
+  SetFullFailedDistrictState({required super.district});
+}
+
 class ErrorDistrictState extends DistrictStates{}
